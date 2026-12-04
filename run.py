@@ -51,7 +51,7 @@ def extract_package(data: bytes, destination: Path) -> None:
                 raise ValueError("ZIP에 안전하지 않은 파일 경로가 있습니다.")
             rel = parts[1:]
             if len(rel) == 2:
-                if rel[1] not in ("__init__.py", "__main__.py", "bootstrap.py", "cli.py", "model.py"):
+                if rel[1] not in ("__init__.py", "__main__.py", "bootstrap.py", "cli.py", "model.py", "updater.py"):
                     continue
             elif len(rel) == 3 and rel[1] == "templates":
                 if not rel[2].endswith((".md", ".json")):
@@ -76,7 +76,7 @@ def extract_package(data: bytes, destination: Path) -> None:
 
     required = [
         "ddagent/__init__.py", "ddagent/cli.py", "ddagent/bootstrap.py",
-        "ddagent/model.py", "ddagent/templates/SKILL.md",
+        "ddagent/model.py", "ddagent/updater.py", "ddagent/templates/SKILL.md",
         "ddagent/templates/model.json",
     ]
     if any(not (destination / item).is_file() for item in required):

@@ -182,6 +182,8 @@ def initialize(project, requirement_paths, *, create_missing=False, ai="all"):
     created = _install_templates(project, ai=ai, new_project=new_project)
     _write(project / ".dd-agent/manifest.json", json.dumps(manifest, indent=2, ensure_ascii=False) + "\n")
     _write(project / "docs/dd/source-index.md", source_index(manifest))
+    from .updater import record_installation
+    record_installation(project)
     return {"source_count": len(manifest["sources"]), "created": created}
 
 

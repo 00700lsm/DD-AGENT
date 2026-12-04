@@ -17,7 +17,47 @@ uvx --from git+https://github.com/00700lsm/DD-AGENT.git dd-agent init NewProject
 
 uv가 있는 환경에서 바로 실행할 수 있습니다.
 
-## 2. GitHub Python 파일을 바로 실행
+## 2. 기존 프로젝트의 안전한 업데이트
+
+DD-AGENT CLI를 최신 코드로 실행하는 것과 프로젝트에 생성된 파일 갱신은 다릅니다. 업데이트할 때는 `init` 대신 **`update`**를 사용하세요.
+
+```bash
+cd MyProject
+# 먼저 무엇이 바뀌는지 확인
+uvx --refresh --from git+https://github.com/00700lsm/DD-AGENT.git dd-agent update --dry-run
+# 충돌 없는 관리 파일만 갱신
+uvx --refresh --from git+https://github.com/00700lsm/DD-AGENT.git dd-agent update --here
+```
+
+`--project PATH`를 사용해 다른 프로젝트를 지정할 수도 있습니다. 업데이트는 **CLI 코드 자체를 프로젝트에 설치하지 않습니다.** 관리 파일의 출처/해시는 `docs/dd/.dd-agent-install.json`에 기록합니다.
+
+- `UPDATE`: 설치한 원본과 같은 상태라 안전하게 최신 파일로 교체.
+- `CURRENT`: 이미 최신.
+- `CONFLICT`: 설치 기록과 다르게 수정됐거나 기존 설치 이력을 증명할 수 없어 보존. 종료 코드 1.
+- `ABSENT`: 설치된 적 없거나 삭제됨. 사용자의 의도를 존중해 자동 생성하지 않음.
+- `model.json`과 `.dd-agent/sources/`, 원문, 사용자 코드, 기존 README는 절대 업그레이드 대상에 넣지 않음.
+- 기존 v0.5.1 프로젝트는 설치 기록이 없어도 **내용이 변경되지 않은 v0.5.1 Skill**을 식별해 갱신합니다. 수정된 Skill/업무 문서는 자동 교체하지 않습니다.
+- 다중 파일 전체 롤백, 임의 버전 템플릿 마이그레이션과 의미적 충돌 병합은 아직 지원하지 않습니다.
+
+## 3. Windows (PowerShell)
+
+Windows 10 이상에서 PowerShell로 `uv`를 설치합니다.
+
+```powershell
+winget install --id=astral-sh.uv -e
+uv --version
+
+uvx --from git+https://github.com/00700lsm/DD-AGENT.git dd-agent init MyProject
+Set-Location .\MyProject
+
+uvx --refresh --from git+https://github.com/00700lsm/DD-AGENT.git dd-agent update --dry-run
+uvx --refresh --from git+https://github.com/00700lsm/DD-AGENT.git dd-agent update --here
+uvx --refresh --from git+https://github.com/00700lsm/DD-AGENT.git dd-agent check
+```
+
+위 명령은 Windows PowerShell 또는 PowerShell 7에서 동일하게 사용할 수 있습니다. Unix의 `curl | python3` 명령은 PowerShell 기본 절차가 아니므로, Windows에서는 `uvx` 방식이 권장됩니다. `run.py` 직접 실행이 필요하면 먼저 파일을 다운로드하고 Python 3.10 이상으로 실행하세요. macOS/Linux/Windows 전부 같은 Python 패키지와 템플릿을 사용합니다.
+
+## 4. GitHub Python 파일을 바로 실행
 
 Python은 원격 URL을 직접 실행할 수 없으므로 GitHub의 Raw 파일을 curl로 읽어 Python 표준 입력에 전달합니다.
 
@@ -53,6 +93,7 @@ CustomerPortal/
 ├── docs/dd/
 │   ├── model.json
 │   ├── index.md
+│   ├── .dd-agent-install.json  # 관리 파일의 설치 해시
 │   ├── source-index.md
 │   ├── 00-business-context.md
 │   ├── 01-behavior.md

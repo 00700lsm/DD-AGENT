@@ -5,6 +5,7 @@ from pathlib import Path
 
 from .bootstrap import initialize, verify, read_manifest
 from .model import derive_graph, read_model
+from .updater import update_project
 
 
 def _target(args):
@@ -39,6 +40,10 @@ def main(argv=None):
 
     graph = sub.add_parser("graph", help="구조화 정본에서 관계 그래프를 메모리로 계산")
     graph.add_argument("--project", type=Path, default=Path.cwd())
+    update = sub.add_parser("update", help="프로젝트 DD-AGENT 관리 파일만 안전하게 갱신")
+    update.add_argument("--here", action="store_true", help="현재 프로젝트 갱신")
+    update.add_argument("--project", type=Path, help="갱신할 프로젝트 위치")
+    update.add_argument("--dry-run", action="store_true", help="파일을 변경하지 않고 계획만 표시")
     args = parser.parse_args(argv)
     try:
         if args.command in (None, "init"):
@@ -54,6 +59,19 @@ def main(argv=None):
             print("다음 단계: AI에게 DD Business Discovery Skill로 업무 정의와 BDD를 작성해달라고 요청하세요.")
             print("앱 소스 코드는 자동 생성하지 않으며, 프로젝트 이름도 변경하지 않습니다.")
             return 0
+        if args.command == "update":
+            if args.here and args.project is not None:
+                raise ValueError("--here와 --project는 함께 사용할 수 없습니다.")
+            project = Path.cwd() if args.here or args.project is None else args.project
+            result = update_project(project, dry_run=args.dry_run)
+            for item in result["items"]:
+                if item.action != "CURRENT":
+                    print(f"[{item.action}] {item.path}: {item.reason}")
+            print(
+                f"{'계획' if args.dry_run else '갱신'} 완료: "
+                f"{result['updated']}개 갱신, {result['conflicts']}개 충돌"
+            )
+            return 1 if result["conflicts"] else 0
         if args.command == "graph":
             import json
             errors = verify(args.project)

@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.6.0] - 2026-12-04
+- `dd-agent update [--here|--project PATH] [--dry-run]`로 관리 Skill/템플릿 해시 기반 안전 갱신.
+- `docs/dd/.dd-agent-install.json`에 관리 파일별 기준 SHA-256 저장, 사용자 변경 및 모델 정본 보존.
+- v0.5.1 Skill을 변경하지 않은 기존 프로젝트에 대한 갱신 호환.
+- Windows PowerShell 사용 가이드 및 GitHub Actions Windows/Python 버전 매트릭스 추가.
+
 ## [0.5.1] - 2026-12-04
 - DD-AGENT 이름의 배경과 BDD/SDD/DDD/TDD/EDD 역할, Business Context 우선 이유 기록.
 - 그래프·단일 정본·개발 FSM의 선택 과정 및 agentic-core 변경 이력과 참고 구조 문서화.

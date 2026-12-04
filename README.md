@@ -1,6 +1,6 @@
 # DD-AGENT
 
-**Behavior-first AI coding harness — v0.5.1**
+**Behavior-first AI coding harness — v0.6.0**
 
 사용자 업무의 목적과 행위를 출발점으로 요구사항을 만들고, 실행과 검증을 별도 제어하는 프로젝트용 하네스.
 
@@ -65,6 +65,21 @@ python3 dd-agent-run.py init MyProject
 자세한 내용은 [프로젝트 적용 가이드](docs/installation.md)를 참고하세요. PDF/DOCX는 별도 파서가 필요하며 기본 Python 실행은 MD/TXT/RST 문서용입니다.
 
 초기화 후 AI 코딩 도구에 **“DD Business Discovery Skill을 읽고 업무 정의와 BDD 시나리오를 작성해줘”**라고 요청하세요. Phase 1에서는 CLI가 LLM을 직접 호출하지 않습니다.
+
+### 기존 프로젝트의 하네스 갱신 (macOS · Linux · Windows)
+
+```bash
+cd MyProject
+uvx --refresh --from git+https://github.com/00700lsm/DD-AGENT.git dd-agent update --dry-run
+uvx --refresh --from git+https://github.com/00700lsm/DD-AGENT.git dd-agent update --here
+```
+
+- **갱신:** DD-AGENT 관리 Skill/기본 템플릿 중 설치 당시와 동일한 파일.
+- **보존:** 사용자 코드, `model.json`, 근거 원문 및 사람이 수정한 업무 문서/Skill. 충돌은 `CONFLICT`로 표시하고 건드리지 않음.
+- **관리 기록:** `docs/dd/.dd-agent-install.json` (프로젝트와 함께 버전 관리 가능). 기존 v0.5.1 설치물도 수정되지 않은 Skill은 안전하게 감지해 갱신.
+- **제약:** 충돌 자동 병합, 스키마 마이그레이션, 다중 파일 트랜잭션 롤백은 아직 없음.
+
+Windows에서도 PowerShell에 같은 `uvx` 명령을 입력하면 됩니다. `uv`가 없다면 `winget install --id=astral-sh.uv -e`로 설치하세요. 운영체제별 사용 예시는 [적용 가이드](docs/installation.md)를 참고하세요.
 
 ## 아키텍처
 
