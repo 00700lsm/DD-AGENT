@@ -19,6 +19,7 @@
 
 ## 날짜별 기록
 
+- [2026-12-04 · README GitHub 화면 구성 및 가독성 개선](2026-12-04-readme-layout.md)
 - [2026-12-04 · README korean-humanizer 실제 윤문 반영](2026-12-04-readme-humanizer-applied.md)
 - [2026-12-04 · 사람이 읽는 문서에 korean-humanizer 윤문 규칙 적용](2026-12-04-human-facing-document-style-rule.md)
 - [2026-12-04 · 안전 업데이트와 Windows 지원](2026-12-04-safe-update-windows.md)
