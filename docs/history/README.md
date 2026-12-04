@@ -19,6 +19,7 @@
 
 ## 날짜별 기록
 
+- [2026-12-04 · 단일 진입점과 내부 개발 규칙 분리 제안](2026-12-04-single-entry-methodology-proposal.md)
 - [2026-12-04 · 명시적 호출 최소화와 next 안내](2026-12-04-implicit-routing-and-next.md)
 - [2026-12-04 · start 호출과 단계별 참조 파일 분리](2026-12-04-start-and-stage-references.md)
 - [2026-12-04 · 단계별 Skill 사용법 및 AI 간 영어 지침 규칙](2026-12-04-stage-skill-language-policy.md)
