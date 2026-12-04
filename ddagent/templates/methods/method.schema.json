@@ -1,0 +1,276 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DD-AGENT Method Contract",
+  "description": "Machine-readable process contract for one internal DD methodology. It does not define a task FSM.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "id",
+    "name",
+    "purpose",
+    "selection",
+    "stages"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "id": {
+      "enum": [
+        "BDD",
+        "SDD",
+        "DDD",
+        "TDD",
+        "EDD"
+      ]
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "purpose": {
+      "type": "string",
+      "minLength": 1
+    },
+    "selection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "when",
+        "skip_when"
+      ],
+      "properties": {
+        "when": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "skip_when": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "stages": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/stage"
+      }
+    },
+    "feedback_routes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/feedback_route"
+      }
+    }
+  },
+  "$defs": {
+    "io": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "name",
+        "required"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "record",
+            "artifact",
+            "evidence",
+            "metric"
+          ]
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "record_type": {
+          "enum": [
+            "BUS",
+            "GOAL",
+            "SCN",
+            "REQ",
+            "RULE",
+            "DOM",
+            "CHK",
+            "EVAL",
+            "Q"
+          ]
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "description": {
+          "type": "string"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "record"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "record_type"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "artifact"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "path"
+            ]
+          }
+        }
+      ]
+    },
+    "completion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "verification",
+        "statement",
+        "required"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "verification": {
+          "enum": [
+            "agent_review",
+            "dd_agent_check",
+            "user_confirmation",
+            "execution_evidence",
+            "measurement"
+          ]
+        },
+        "statement": {
+          "type": "string",
+          "minLength": 1
+        },
+        "required": {
+          "type": "boolean"
+        }
+      }
+    },
+    "stage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "flow_stage",
+        "objective",
+        "inputs",
+        "outputs",
+        "completion"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "flow_stage": {
+          "enum": [
+            "route",
+            "implement",
+            "verify",
+            "record"
+          ]
+        },
+        "objective": {
+          "type": "string",
+          "minLength": 1
+        },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/io"
+          }
+        },
+        "outputs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/io"
+          }
+        },
+        "completion": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/completion"
+          }
+        }
+      }
+    },
+    "feedback_route": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "when",
+        "target_flow",
+        "target_method",
+        "reason"
+      ],
+      "properties": {
+        "when": {
+          "type": "string",
+          "minLength": 1
+        },
+        "target_flow": {
+          "enum": [
+            "route",
+            "implement",
+            "verify",
+            "record"
+          ]
+        },
+        "target_method": {
+          "enum": [
+            "BDD",
+            "SDD",
+            "DDD",
+            "TDD",
+            "EDD"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

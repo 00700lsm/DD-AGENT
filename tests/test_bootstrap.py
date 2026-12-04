@@ -42,6 +42,10 @@ class BootstrapTests(unittest.TestCase):
             for child in SKILL_FILES:
                 self.assertTrue((self.project / host / "skills/dd" / child).is_file(), child)
         self.assertFalse((root / "references/next.md").exists())
+        self.assertTrue((root / "methods/method.schema.json").is_file())
+        for method_id in ("bdd", "sdd", "ddd", "tdd", "edd"):
+            self.assertTrue((root / f"methods/{method_id}/method.json").is_file())
+            self.assertTrue((root / f"methods/{method_id}/procedure.md").is_file())
         self.assertIn("What business problem", (root / "flow/route.md").read_text(encoding="utf-8"))
         self.assertIn("dd-agent check", (root / "flow/verify.md").read_text(encoding="utf-8"))
         self.assertIn("NOT_MEASURED", (root / "flow/record.md").read_text(encoding="utf-8"))

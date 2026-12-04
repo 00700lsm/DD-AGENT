@@ -51,13 +51,19 @@ def extract_package(data: bytes, destination: Path) -> None:
                 raise ValueError("ZIP에 안전하지 않은 파일 경로가 있습니다.")
             rel = parts[1:]
             if len(rel) == 2:
-                if rel[1] not in ("__init__.py", "__main__.py", "bootstrap.py", "cli.py", "model.py", "updater.py"):
+                if rel[1] not in ("__init__.py", "__main__.py", "bootstrap.py", "cli.py", "model.py", "methods.py", "updater.py"):
                     continue
             elif len(rel) == 3 and rel[1] == "templates":
                 if not rel[2].endswith((".md", ".json")):
                     continue
+            elif len(rel) == 4 and rel[1] == "templates" and rel[2] == "methods":
+                if rel[3] != "method.schema.json":
+                    continue
             elif len(rel) == 4 and rel[1] == "templates" and rel[2] in ("flow", "references"):
                 if not rel[3].endswith(".md"):
+                    continue
+            elif len(rel) == 5 and rel[1] == "templates" and rel[2] == "methods" and rel[3] in ("bdd", "sdd", "ddd", "tdd", "edd"):
+                if not rel[4].endswith((".md", ".json")):
                     continue
             else:
                 continue
@@ -79,10 +85,12 @@ def extract_package(data: bytes, destination: Path) -> None:
 
     required = [
         "ddagent/__init__.py", "ddagent/cli.py", "ddagent/bootstrap.py",
-        "ddagent/model.py", "ddagent/updater.py", "ddagent/templates/SKILL.md",
+        "ddagent/model.py", "ddagent/methods.py", "ddagent/updater.py", "ddagent/templates/SKILL.md",
         "ddagent/templates/model.json",
         *[f"ddagent/templates/flow/{name}.md" for name in ("route", "implement", "verify", "record")],
-        *[f"ddagent/templates/references/{name}.md" for name in ("bdd", "sdd", "ddd", "tdd", "edd")],
+        "ddagent/templates/methods/method.schema.json",
+        *[f"ddagent/templates/methods/{name}/method.json" for name in ("bdd", "sdd", "ddd", "tdd", "edd")],
+        *[f"ddagent/templates/methods/{name}/procedure.md" for name in ("bdd", "sdd", "ddd", "tdd", "edd")],
     ]
     if any(not (destination / item).is_file() for item in required):
         raise ValueError("GitHub ZIP에 실행에 필요한 파일이 부족합니다.")

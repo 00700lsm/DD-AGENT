@@ -24,7 +24,8 @@ class DistributionTests(unittest.TestCase):
             self.assertEqual(initialize.returncode, 0, initialize.stdout + initialize.stderr)
             self.assertTrue((target / "docs/dd/model.json").is_file())
             self.assertTrue((target / ".cursor/skills/dd/SKILL.md").is_file())
-            self.assertTrue((target / ".cursor/skills/dd/references/tdd.md").is_file())
+            self.assertTrue((target / ".cursor/skills/dd/methods/tdd/method.json").is_file())
+            self.assertTrue((target / ".cursor/skills/dd/methods/method.schema.json").is_file())
             self.assertFalse((target / ".claude/skills/dd/SKILL.md").exists())
             self.assertFalse((target / "ddagent").exists())
 

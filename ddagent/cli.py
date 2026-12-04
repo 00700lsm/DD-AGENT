@@ -39,7 +39,7 @@ def main(argv=None):
     init.add_argument("--requirements", type=Path, nargs="*", default=[], metavar="FILE")
     status = sub.add_parser("status", help="프로젝트 진행 상태")
     status.add_argument("--project", type=Path, default=Path.cwd())
-    check = sub.add_parser("check", help="근거 자료·문서 정합성 확인")
+    check = sub.add_parser("check", help="근거·문서·방법론 계약의 구조 정합성 확인")
     check.add_argument("--project", type=Path, default=Path.cwd())
 
     graph = sub.add_parser("graph", help="구조화 정본에서 관계 그래프를 메모리로 계산")
@@ -95,7 +95,7 @@ def main(argv=None):
                 for error in errors:
                     print("FAIL: " + error, file=sys.stderr)
                 return 1
-            print("PASS: 등록된 근거와 문서의 구조 정합성")
+            print("PASS: 등록된 근거·문서·방법론 계약의 구조 정합성")
             return 0
     except (OSError, UnicodeError, ValueError, KeyError) as exc:
         print(f"오류: {exc}", file=sys.stderr)

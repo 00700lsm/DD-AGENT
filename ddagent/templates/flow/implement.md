@@ -1,6 +1,6 @@
 # Implement
 
-Use [DDD](../references/ddd.md) and [TDD](../references/tdd.md) as applicable; retain BDD/SDD acceptance conditions.
+Use the relevant `methods/ddd/` and `methods/tdd/` contracts and procedures. Preserve BDD scenarios and SDD acceptance conditions.
 
 - Inspect existing code and conventions, preserve unrelated changes, derive tests from SCN/REQ and add relevant unit, boundary and regression coverage.
 - Apply red → green → refactor when feasible and run actual tests. Report limitations.

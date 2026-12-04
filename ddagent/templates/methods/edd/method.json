@@ -1,0 +1,204 @@
+{
+  "schema_version": 1,
+  "id": "EDD",
+  "name": "Evaluation-Driven Development",
+  "purpose": "Evaluate goal fulfillment and development effectiveness using criteria defined before implementation and measurements grounded in actual evidence.",
+  "selection": {
+    "when": [
+      "The task has measurable business or process outcomes.",
+      "The user asks whether the harness or implementation improved outcomes, cost, quality, or effort."
+    ],
+    "skip_when": [
+      "No meaningful metric can be collected; record the gap instead of inventing a score."
+    ]
+  },
+  "stages": [
+    {
+      "id": "define_evaluation_plan",
+      "flow_stage": "route",
+      "objective": "Define evaluation questions, metrics, units, baselines, targets, and collection sources before implementation.",
+      "inputs": [
+        {
+          "kind": "record",
+          "name": "goals",
+          "record_type": "GOAL",
+          "required": true,
+          "description": "Goals the work is expected to support."
+        },
+        {
+          "kind": "record",
+          "name": "scenarios",
+          "record_type": "SCN",
+          "required": false,
+          "description": "Behavior coverage context."
+        },
+        {
+          "kind": "record",
+          "name": "requirements",
+          "record_type": "REQ",
+          "required": false,
+          "description": "Requirement scope."
+        },
+        {
+          "kind": "record",
+          "name": "checks",
+          "record_type": "CHK",
+          "required": false,
+          "description": "Verification checks."
+        }
+      ],
+      "outputs": [
+        {
+          "kind": "record",
+          "name": "evaluations",
+          "record_type": "EVAL",
+          "required": true,
+          "description": "Evaluation criteria and measurement plan."
+        },
+        {
+          "kind": "artifact",
+          "name": "evaluation_document",
+          "path": "docs/dd/05-evaluation.md",
+          "required": true,
+          "description": "Evaluation plan."
+        }
+      ],
+      "completion": [
+        {
+          "id": "criteria_predefined",
+          "verification": "agent_review",
+          "statement": "Evaluation criteria are defined before implementation and distinguish outcome quality from a single test pass.",
+          "required": true
+        },
+        {
+          "id": "measurement_method_defined",
+          "verification": "agent_review",
+          "statement": "Each metric has a unit, collection method, and baseline or target when available.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "collect_measurements",
+      "flow_stage": "record",
+      "objective": "Collect only measurements supported by actual execution or trusted evidence.",
+      "inputs": [
+        {
+          "kind": "record",
+          "name": "evaluations",
+          "record_type": "EVAL",
+          "required": true,
+          "description": "Predefined evaluation criteria."
+        },
+        {
+          "kind": "evidence",
+          "name": "execution_results",
+          "required": false,
+          "description": "Test, build, workflow, or other actual execution evidence."
+        }
+      ],
+      "outputs": [
+        {
+          "kind": "record",
+          "name": "evaluations",
+          "record_type": "EVAL",
+          "required": true,
+          "description": "Evaluation records with measured values or NOT_MEASURED."
+        },
+        {
+          "kind": "metric",
+          "name": "observed_metrics",
+          "required": false,
+          "description": "Measured values with units, evidence references, and collection context."
+        }
+      ],
+      "completion": [
+        {
+          "id": "no_invented_metrics",
+          "verification": "measurement",
+          "statement": "Every metric is backed by an actual measurement or explicitly marked NOT_MEASURED.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "evaluate_outcomes",
+      "flow_stage": "record",
+      "objective": "Compare actual outcomes with the predefined criteria and report gaps without overstating causality.",
+      "inputs": [
+        {
+          "kind": "record",
+          "name": "goals",
+          "record_type": "GOAL",
+          "required": true,
+          "description": "Goals under evaluation."
+        },
+        {
+          "kind": "record",
+          "name": "scenarios",
+          "record_type": "SCN",
+          "required": false,
+          "description": "Behavior coverage."
+        },
+        {
+          "kind": "record",
+          "name": "checks",
+          "record_type": "CHK",
+          "required": false,
+          "description": "Verification results."
+        },
+        {
+          "kind": "record",
+          "name": "evaluations",
+          "record_type": "EVAL",
+          "required": true,
+          "description": "Evaluation plan and measurements."
+        },
+        {
+          "kind": "evidence",
+          "name": "execution_results",
+          "required": false,
+          "description": "Supporting execution evidence."
+        }
+      ],
+      "outputs": [
+        {
+          "kind": "record",
+          "name": "evaluations",
+          "record_type": "EVAL",
+          "required": true,
+          "description": "Final evaluation findings and gaps."
+        },
+        {
+          "kind": "artifact",
+          "name": "evaluation_document",
+          "path": "docs/dd/05-evaluation.md",
+          "required": true,
+          "description": "Evaluation results and measurement gaps."
+        }
+      ],
+      "completion": [
+        {
+          "id": "verify_and_edd_separated",
+          "verification": "agent_review",
+          "statement": "Requirement-level verification is distinguished from goal fulfillment and process effectiveness.",
+          "required": true
+        },
+        {
+          "id": "claims_evidence_based",
+          "verification": "measurement",
+          "statement": "Conclusions cite actual measurements; missing data and causal uncertainty remain explicit.",
+          "required": true
+        }
+      ]
+    }
+  ],
+  "feedback_routes": [
+    {
+      "when": "Evaluation shows the intended goal or observable behavior was not fully captured.",
+      "target_flow": "route",
+      "target_method": "BDD",
+      "reason": "Revisit business intent and scenarios before extending implementation."
+    }
+  ]
+}

@@ -17,10 +17,11 @@ SKILLS = (
 )
 LEGACY_SKILLS = tuple(item.replace("/dd/SKILL.md", "/dd-business-discovery/SKILL.md") for item in SKILLS)
 FLOW_STEPS = ("route", "implement", "verify", "record")
-REFERENCES = ("bdd", "sdd", "ddd", "tdd", "edd")
-SKILL_FILES = tuple(f"flow/{name}.md" for name in FLOW_STEPS) + tuple(
-    f"references/{name}.md" for name in REFERENCES
+METHOD_IDS = ("bdd", "sdd", "ddd", "tdd", "edd")
+METHOD_FILES = ("methods/method.schema.json",) + tuple(
+    f"methods/{name}/{file}" for name in METHOD_IDS for file in ("method.json", "procedure.md")
 )
+SKILL_FILES = tuple(f"flow/{name}.md" for name in FLOW_STEPS) + METHOD_FILES
 
 AGENT_SECTION = """
 <!-- dd-agent:begin -->
@@ -28,7 +29,7 @@ AGENT_SECTION = """
 Read `.agents/skills/dd/SKILL.md` for relevant project requests.
 The only advertised entry point is /dd start (Codex: $dd start).
 Follow Route -> Implement -> Verify -> Record; load relevant internal
-BDD/SDD/DDD/TDD/EDD references. Prefer implicit Skill selection.
+BDD/SDD/DDD/TDD/EDD method contracts and procedures. Prefer implicit Skill selection.
 A requirements file is optional; ask for missing goals. Read-only guidance
 stays read-only. Continue within scope without extra commands. Pause for
 material decisions, missing evidence or permissions. Run authorized checks
@@ -239,4 +240,9 @@ def verify(project):
             errors.extend(validate_model(read_model(project), {s["id"] for s in manifest["sources"]}))
         except (OSError, ValueError, TypeError, KeyError) as exc:
             errors.append(f"model.json 해석 실패: {exc}")
+    skill_dir = project / ".agents/skills/dd"
+    skill_file = skill_dir / "SKILL.md"
+    if skill_file.is_file() and "methods/" in skill_file.read_text(encoding="utf-8"):
+        from .methods import validate_method_bundle
+        errors.extend(validate_method_bundle(skill_dir / "methods"))
     return errors

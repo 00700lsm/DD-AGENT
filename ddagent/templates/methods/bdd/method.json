@@ -1,0 +1,250 @@
+{
+  "schema_version": 1,
+  "id": "BDD",
+  "name": "Behavior-Driven Development",
+  "purpose": "Define business intent and observable behavior before implementation, then review actual behavior against the scenarios.",
+  "selection": {
+    "when": [
+      "A change introduces or changes an actor, business workflow, lifecycle, policy, exception, cancellation, or recovery path.",
+      "The expected user-visible or business outcome is unclear."
+    ],
+    "skip_when": [
+      "A change is purely internal and existing scenarios already describe the affected behavior."
+    ]
+  },
+  "stages": [
+    {
+      "id": "discover_context",
+      "flow_stage": "route",
+      "objective": "Establish the business goal, actors, scope, lifecycle, vocabulary, and known rules.",
+      "inputs": [
+        {
+          "kind": "record",
+          "name": "business_context",
+          "record_type": "BUS",
+          "required": false,
+          "description": "Existing business context."
+        },
+        {
+          "kind": "record",
+          "name": "goals",
+          "record_type": "GOAL",
+          "required": false,
+          "description": "Known business goals."
+        },
+        {
+          "kind": "record",
+          "name": "business_rules",
+          "record_type": "RULE",
+          "required": false,
+          "description": "Known business rules."
+        },
+        {
+          "kind": "record",
+          "name": "open_questions",
+          "record_type": "Q",
+          "required": false,
+          "description": "Unresolved policy questions."
+        },
+        {
+          "kind": "evidence",
+          "name": "registered_sources",
+          "required": false,
+          "description": "Registered source snapshots and their provenance."
+        },
+        {
+          "kind": "artifact",
+          "name": "business_context_document",
+          "path": "docs/dd/00-business-context.md",
+          "required": false,
+          "description": "Human-reviewed business context."
+        }
+      ],
+      "outputs": [
+        {
+          "kind": "record",
+          "name": "business_context",
+          "record_type": "BUS",
+          "required": true,
+          "description": "Updated business context."
+        },
+        {
+          "kind": "record",
+          "name": "goals",
+          "record_type": "GOAL",
+          "required": true,
+          "description": "Goals relevant to the request."
+        },
+        {
+          "kind": "record",
+          "name": "open_questions",
+          "record_type": "Q",
+          "required": false,
+          "description": "Unresolved decisions remain explicit."
+        },
+        {
+          "kind": "artifact",
+          "name": "business_context_document",
+          "path": "docs/dd/00-business-context.md",
+          "required": true,
+          "description": "Updated business context."
+        }
+      ],
+      "completion": [
+        {
+          "id": "goal_scope_explicit",
+          "verification": "agent_review",
+          "statement": "Goals, actors, scope, lifecycle, terms, and known rules are stated or explicitly marked unknown.",
+          "required": true
+        },
+        {
+          "id": "policy_uncertainty_preserved",
+          "verification": "agent_review",
+          "statement": "Unconfirmed business policies remain Q records with OPEN status.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "define_scenarios",
+      "flow_stage": "route",
+      "objective": "Express relevant behavior as observable scenarios and preserve unresolved alternatives.",
+      "inputs": [
+        {
+          "kind": "record",
+          "name": "goals",
+          "record_type": "GOAL",
+          "required": true,
+          "description": "Goals being realized."
+        },
+        {
+          "kind": "record",
+          "name": "business_rules",
+          "record_type": "RULE",
+          "required": false,
+          "description": "Known rules that constrain behavior."
+        },
+        {
+          "kind": "record",
+          "name": "open_questions",
+          "record_type": "Q",
+          "required": false,
+          "description": "Questions that may affect scenario outcomes."
+        },
+        {
+          "kind": "evidence",
+          "name": "registered_sources",
+          "required": false,
+          "description": "Source evidence for behavior and policy."
+        }
+      ],
+      "outputs": [
+        {
+          "kind": "record",
+          "name": "scenarios",
+          "record_type": "SCN",
+          "required": true,
+          "description": "Observable behavior scenarios."
+        },
+        {
+          "kind": "record",
+          "name": "open_questions",
+          "record_type": "Q",
+          "required": false,
+          "description": "Questions discovered while defining behavior."
+        },
+        {
+          "kind": "artifact",
+          "name": "behavior_document",
+          "path": "docs/dd/01-behavior.md",
+          "required": true,
+          "description": "Human-reviewed behavior scenarios."
+        }
+      ],
+      "completion": [
+        {
+          "id": "scenario_observable",
+          "verification": "agent_review",
+          "statement": "Each scenario identifies an actor, trigger, and observable outcome.",
+          "required": true
+        },
+        {
+          "id": "relevant_paths_covered",
+          "verification": "agent_review",
+          "statement": "Normal, alternate, failure, cancellation, and recovery paths are considered where relevant.",
+          "required": true
+        },
+        {
+          "id": "scenario_links_structural",
+          "verification": "dd_agent_check",
+          "statement": "Scenario IDs and model links resolve under the model's structural rules.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "acceptance_review",
+      "flow_stage": "verify",
+      "objective": "Compare actual results with the expected behavior without treating test success as proof of business correctness.",
+      "inputs": [
+        {
+          "kind": "record",
+          "name": "scenarios",
+          "record_type": "SCN",
+          "required": true,
+          "description": "Scenarios affected by the change."
+        },
+        {
+          "kind": "record",
+          "name": "requirements",
+          "record_type": "REQ",
+          "required": false,
+          "description": "Related requirements."
+        },
+        {
+          "kind": "record",
+          "name": "checks",
+          "record_type": "CHK",
+          "required": false,
+          "description": "Checks mapped to the scenarios."
+        },
+        {
+          "kind": "evidence",
+          "name": "test_results",
+          "required": false,
+          "description": "Actual test or acceptance execution results."
+        }
+      ],
+      "outputs": [
+        {
+          "kind": "evidence",
+          "name": "acceptance_results",
+          "required": true,
+          "description": "Observed outcomes, commands, exit codes, and tested revision; unavailable checks are marked NOT_RUN."
+        }
+      ],
+      "completion": [
+        {
+          "id": "acceptance_results_grounded",
+          "verification": "execution_evidence",
+          "statement": "Every claimed pass or failure is backed by actual execution evidence and a tested revision.",
+          "required": true
+        },
+        {
+          "id": "business_behavior_reviewed",
+          "verification": "agent_review",
+          "statement": "Observed outcomes are reviewed against scenario intent; missing or changed behavior is routed back to Route.",
+          "required": true
+        }
+      ]
+    }
+  ],
+  "feedback_routes": [
+    {
+      "when": "A scenario exposes an unresolved or changed business policy.",
+      "target_flow": "route",
+      "target_method": "BDD",
+      "reason": "Clarify the business context before confirming the scenario."
+    }
+  ]
+}

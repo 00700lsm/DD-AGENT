@@ -1,0 +1,240 @@
+{
+  "schema_version": 1,
+  "id": "TDD",
+  "name": "Test-Driven Development",
+  "purpose": "Drive implementation from traceable tests, verify the reason for the initial failure, and preserve passing behavior through refactoring.",
+  "selection": {
+    "when": [
+      "The change has testable acceptance conditions and the project has a usable test path.",
+      "A regression, boundary condition, or defect needs a reproducible test."
+    ],
+    "skip_when": [
+      "No executable test path exists; record the limitation and use the strongest authorized alternative without claiming TDD evidence."
+    ]
+  },
+  "stages": [
+    {
+      "id": "derive_checks",
+      "flow_stage": "implement",
+      "objective": "Derive focused tests from scenarios, requirements, and domain invariants.",
+      "inputs": [
+        {
+          "kind": "record",
+          "name": "scenarios",
+          "record_type": "SCN",
+          "required": true,
+          "description": "Behavior scenarios in scope."
+        },
+        {
+          "kind": "record",
+          "name": "requirements",
+          "record_type": "REQ",
+          "required": true,
+          "description": "Requirements in scope."
+        },
+        {
+          "kind": "record",
+          "name": "domain_concepts",
+          "record_type": "DOM",
+          "required": false,
+          "description": "Relevant domain boundaries."
+        },
+        {
+          "kind": "record",
+          "name": "business_rules",
+          "record_type": "RULE",
+          "required": false,
+          "description": "Relevant invariants."
+        }
+      ],
+      "outputs": [
+        {
+          "kind": "record",
+          "name": "checks",
+          "record_type": "CHK",
+          "required": true,
+          "description": "Traceable test and verification checks."
+        },
+        {
+          "kind": "artifact",
+          "name": "verification_document",
+          "path": "docs/dd/04-verification.md",
+          "required": false,
+          "description": "Verification plan and coverage."
+        }
+      ],
+      "completion": [
+        {
+          "id": "checks_traceable",
+          "verification": "agent_review",
+          "statement": "Each check maps to a scenario, requirement, or domain invariant.",
+          "required": true
+        },
+        {
+          "id": "risk_cases_considered",
+          "verification": "agent_review",
+          "statement": "Relevant boundary, failure, and regression cases are considered.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "red",
+      "flow_stage": "implement",
+      "objective": "Run a focused test before implementation and confirm that it fails for the intended reason.",
+      "inputs": [
+        {
+          "kind": "record",
+          "name": "checks",
+          "record_type": "CHK",
+          "required": true,
+          "description": "Focused checks to implement."
+        },
+        {
+          "kind": "evidence",
+          "name": "baseline_test_state",
+          "required": false,
+          "description": "Existing test baseline when available."
+        }
+      ],
+      "outputs": [
+        {
+          "kind": "evidence",
+          "name": "red_execution",
+          "required": true,
+          "description": "Test command, exit code, failure output, and tested revision."
+        }
+      ],
+      "completion": [
+        {
+          "id": "intended_red",
+          "verification": "execution_evidence",
+          "statement": "The new or focused test fails because the target behavior is missing or incorrect, not because of an unrelated setup failure.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "green",
+      "flow_stage": "implement",
+      "objective": "Make the smallest change that satisfies the failing test.",
+      "inputs": [
+        {
+          "kind": "record",
+          "name": "checks",
+          "record_type": "CHK",
+          "required": true,
+          "description": "Focused checks."
+        },
+        {
+          "kind": "evidence",
+          "name": "red_execution",
+          "required": true,
+          "description": "Verified failing test evidence."
+        }
+      ],
+      "outputs": [
+        {
+          "kind": "evidence",
+          "name": "green_execution",
+          "required": true,
+          "description": "Passing focused test evidence and tested revision."
+        }
+      ],
+      "completion": [
+        {
+          "id": "focused_green",
+          "verification": "execution_evidence",
+          "statement": "The focused test passes after the implementation change.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "refactor",
+      "flow_stage": "implement",
+      "objective": "Improve the implementation without changing the accepted behavior.",
+      "inputs": [
+        {
+          "kind": "record",
+          "name": "checks",
+          "record_type": "CHK",
+          "required": true,
+          "description": "Focused and related checks."
+        },
+        {
+          "kind": "evidence",
+          "name": "green_execution",
+          "required": true,
+          "description": "Passing focused test evidence."
+        }
+      ],
+      "outputs": [
+        {
+          "kind": "evidence",
+          "name": "refactor_execution",
+          "required": true,
+          "description": "Post-refactor test results and tested revision."
+        }
+      ],
+      "completion": [
+        {
+          "id": "refactor_keeps_green",
+          "verification": "execution_evidence",
+          "statement": "Relevant tests still pass after refactoring and acceptance criteria were not weakened.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "regression",
+      "flow_stage": "verify",
+      "objective": "Run the relevant regression suite and attach results to the revision being reviewed.",
+      "inputs": [
+        {
+          "kind": "record",
+          "name": "checks",
+          "record_type": "CHK",
+          "required": true,
+          "description": "Checks in scope."
+        },
+        {
+          "kind": "evidence",
+          "name": "test_results",
+          "required": false,
+          "description": "Focused and integration test results."
+        }
+      ],
+      "outputs": [
+        {
+          "kind": "evidence",
+          "name": "regression_results",
+          "required": true,
+          "description": "Commands, exit codes, results, and tested revision."
+        }
+      ],
+      "completion": [
+        {
+          "id": "revision_bound_results",
+          "verification": "execution_evidence",
+          "statement": "Regression results identify the tested revision and report unrun checks explicitly.",
+          "required": true
+        }
+      ]
+    }
+  ],
+  "feedback_routes": [
+    {
+      "when": "A test exposes missing or ambiguous acceptance behavior.",
+      "target_flow": "route",
+      "target_method": "SDD",
+      "reason": "Clarify the requirement before changing or weakening the test."
+    },
+    {
+      "when": "A test reveals an unmodeled user-visible behavior.",
+      "target_flow": "route",
+      "target_method": "BDD",
+      "reason": "Update the behavior scenario before implementation continues."
+    }
+  ]
+}

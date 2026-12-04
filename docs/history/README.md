@@ -19,6 +19,8 @@
 
 ## 날짜별 기록
 
+- [2026-12-04 · 방법론 계약과 절차 모듈 구현](2026-12-04-method-contracts.md)
+
 - [2026-12-04 · 단일 진입점과 개발 Flow 적용](2026-12-04-single-entry-flow.md)
 - [2026-12-04 · 단일 진입점과 내부 개발 규칙 분리 제안](2026-12-04-single-entry-methodology-proposal.md)
 - [2026-12-04 · 명시적 호출 최소화와 next 안내](2026-12-04-implicit-routing-and-next.md)

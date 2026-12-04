@@ -10,16 +10,20 @@ Use `/dd start` (Cursor or Claude Code), `$dd start` (Codex), or a relevant natu
 
 ## Flow
 
-Read each applicable operation's file and only the relevant methodology references.
+Read each applicable Flow file and only the relevant method modules. A method module contains a machine-readable contract and an agent procedure.
 
 | Operation | Instructions |
 |---|---|
-| Route | [flow/route.md](flow/route.md) |
-| Implement | [flow/implement.md](flow/implement.md) |
-| Verify | [flow/verify.md](flow/verify.md) |
-| Record | [flow/record.md](flow/record.md) |
+| Route | [flow/route.md](flow/route.md), BDD, SDD, DDD, EDD as relevant |
+| Implement | [flow/implement.md](flow/implement.md), DDD and TDD as relevant |
+| Verify | [flow/verify.md](flow/verify.md), BDD, SDD, TDD as relevant |
+| Record | [flow/record.md](flow/record.md), EDD |
 
 Start at Route; continue within the user's requested scope without further commands. Status or next-action questions stop after read-only routing. Documentation-only requests skip code implementation. Pause for material missing decisions, evidence or permissions; resume after clarification. Interpret older stage arguments as ordinary intent, not separate commands.
+
+## Method modules
+
+Each method lives in `methods/<id>/`. Read `method.json` for its stages, Flow placement, inputs, outputs, and completion criteria; read `procedure.md` for detailed reasoning and operating instructions. The existing `docs/dd/*.md` files remain the human-facing output templates. Method stages are reusable procedures, not independent commands or FSMs. Do not force all five methods into a fixed pipeline.
 
 ## Shared rules
 

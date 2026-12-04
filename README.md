@@ -6,7 +6,7 @@
 <p>업무 목적에서 구현, 검증, 결과 기록까지.</p>
 
 <p>
-<img alt="version 0.8.0" src="https://img.shields.io/badge/version-0.8.0-2563eb">
+<img alt="version 0.9.0" src="https://img.shields.io/badge/version-0.9.0-2563eb">
 <img alt="Python 3.10+" src="https://img.shields.io/badge/Python-3.10%2B-3776ab?logo=python&amp;logoColor=white">
 <img alt="macOS Linux Windows" src="https://img.shields.io/badge/macOS%20%7C%20Linux%20%7C%20Windows-supported-64748b">
 </p>
@@ -93,15 +93,16 @@ flowchart TD
 │   ├── implement.md
 │   ├── verify.md
 │   └── record.md
-└── references/
-    ├── bdd.md
-    ├── sdd.md
-    ├── ddd.md
-    ├── tdd.md
-    └── edd.md
+└── methods/
+    ├── method.schema.json
+    ├── bdd/ (method.json, procedure.md)
+    ├── sdd/ (method.json, procedure.md)
+    ├── ddd/ (method.json, procedure.md)
+    ├── tdd/ (method.json, procedure.md)
+    └── edd/ (method.json, procedure.md)
 ```
 
-`flow/`는 작업 순서, `references/`는 개발 방법론을 담습니다. AI는 현재 작업에 필요한 지침만 읽습니다.
+`flow/`는 작업 순서, `methods/`는 방법론별 계약(`method.json`)과 실행 지침(`procedure.md`)을 담습니다. AI는 현재 작업에 필요한 지침만 읽습니다.
 
 <details>
 <summary><strong>📂 프로젝트에 추가되는 파일</strong></summary>
@@ -186,7 +187,7 @@ uvx --refresh --from git+https://github.com/00700lsm/DD-AGENT.git dd-agent updat
 | 프로젝트 초기화·안전한 갱신 | 구현 |
 | 출처 등록·모델 구조 검사·관계 조회 | 구현 |
 | 단일 진입점과 4단계 Flow | Skill 지침 |
-| BDD·SDD·DDD·TDD·EDD 내부 적용 | Skill 지침 |
+| BDD·SDD·DDD·TDD·EDD 방법론 계약 및 절차 | 계약 구조 검사 + Skill 지침 |
 | 실제 테스트 실행·증거 기록 | Skill 지침, AI 환경별 검증 필요 |
 | 코드 기반 FSM·DAG·병렬 실행 | 미구현 |
 | 독립 평가 실행기·자동 측정 | 미구현 |

@@ -1,0 +1,190 @@
+{
+  "schema_version": 1,
+  "id": "SDD",
+  "name": "Specification-Driven Development",
+  "purpose": "Derive scoped, testable requirements from confirmed behavior and trusted constraints, then preserve traceability.",
+  "selection": {
+    "when": [
+      "A behavior change needs explicit functional or non-functional requirements.",
+      "Existing requirements are incomplete, contradictory, or difficult to verify."
+    ],
+    "skip_when": [
+      "The task is a narrow implementation fix and current requirements already define the expected outcome."
+    ]
+  },
+  "stages": [
+    {
+      "id": "derive_requirements",
+      "flow_stage": "route",
+      "objective": "Derive requirements from behavior scenarios and independently supported constraints.",
+      "inputs": [
+        {
+          "kind": "record",
+          "name": "scenarios",
+          "record_type": "SCN",
+          "required": true,
+          "description": "Confirmed or explicitly provisional behavior scenarios."
+        },
+        {
+          "kind": "record",
+          "name": "open_questions",
+          "record_type": "Q",
+          "required": false,
+          "description": "Unresolved policy questions."
+        },
+        {
+          "kind": "evidence",
+          "name": "registered_sources",
+          "required": false,
+          "description": "Trusted sources for independent constraints."
+        }
+      ],
+      "outputs": [
+        {
+          "kind": "record",
+          "name": "requirements",
+          "record_type": "REQ",
+          "required": true,
+          "description": "Scoped functional and non-functional requirements."
+        },
+        {
+          "kind": "artifact",
+          "name": "requirements_document",
+          "path": "docs/dd/02-requirements.md",
+          "required": true,
+          "description": "Human-reviewed requirements."
+        }
+      ],
+      "completion": [
+        {
+          "id": "requirements_motivated",
+          "verification": "agent_review",
+          "statement": "Each requirement has a traceable scenario or an independent trusted source.",
+          "required": true
+        },
+        {
+          "id": "requirements_testable",
+          "verification": "agent_review",
+          "statement": "Each requirement states scope and an observable or measurable outcome.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "define_acceptance",
+      "flow_stage": "route",
+      "objective": "Make requirement acceptance conditions, boundaries, and constraints explicit.",
+      "inputs": [
+        {
+          "kind": "record",
+          "name": "requirements",
+          "record_type": "REQ",
+          "required": true,
+          "description": "Requirements in scope."
+        },
+        {
+          "kind": "record",
+          "name": "scenarios",
+          "record_type": "SCN",
+          "required": false,
+          "description": "Scenarios that provide behavior context."
+        },
+        {
+          "kind": "record",
+          "name": "open_questions",
+          "record_type": "Q",
+          "required": false,
+          "description": "Unresolved decisions affecting acceptance."
+        }
+      ],
+      "outputs": [
+        {
+          "kind": "record",
+          "name": "requirements",
+          "record_type": "REQ",
+          "required": true,
+          "description": "Requirements with acceptance conditions and constraints."
+        },
+        {
+          "kind": "artifact",
+          "name": "requirements_document",
+          "path": "docs/dd/02-requirements.md",
+          "required": true,
+          "description": "Updated requirements and acceptance conditions."
+        }
+      ],
+      "completion": [
+        {
+          "id": "acceptance_defined",
+          "verification": "agent_review",
+          "statement": "Every in-scope requirement has a verifiable acceptance condition or an explicit reason it cannot yet be defined.",
+          "required": true
+        },
+        {
+          "id": "unconfirmed_constraints_open",
+          "verification": "agent_review",
+          "statement": "Unapproved policy choices are not silently promoted to confirmed requirements.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "traceability_review",
+      "flow_stage": "verify",
+      "objective": "Review the requirement chain and identify unsupported, orphaned, or stale requirements.",
+      "inputs": [
+        {
+          "kind": "record",
+          "name": "scenarios",
+          "record_type": "SCN",
+          "required": true,
+          "description": "Relevant scenarios."
+        },
+        {
+          "kind": "record",
+          "name": "requirements",
+          "record_type": "REQ",
+          "required": true,
+          "description": "Requirements in scope."
+        },
+        {
+          "kind": "record",
+          "name": "checks",
+          "record_type": "CHK",
+          "required": false,
+          "description": "Verification checks derived from requirements."
+        }
+      ],
+      "outputs": [
+        {
+          "kind": "evidence",
+          "name": "traceability_review",
+          "required": true,
+          "description": "Traceability findings and unresolved gaps."
+        }
+      ],
+      "completion": [
+        {
+          "id": "requirements_traceable",
+          "verification": "agent_review",
+          "statement": "Each requirement is linked to a scenario or trusted source, with exceptions explained.",
+          "required": true
+        },
+        {
+          "id": "model_links_structural",
+          "verification": "dd_agent_check",
+          "statement": "All referenced record IDs and links pass structural validation.",
+          "required": true
+        }
+      ]
+    }
+  ],
+  "feedback_routes": [
+    {
+      "when": "A requirement conflicts with the business behavior it was derived from.",
+      "target_flow": "route",
+      "target_method": "BDD",
+      "reason": "Resolve the behavior conflict before changing the requirement."
+    }
+  ]
+}

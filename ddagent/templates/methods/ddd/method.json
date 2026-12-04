@@ -1,0 +1,205 @@
+{
+  "schema_version": 1,
+  "id": "DDD",
+  "name": "Domain-Driven Design",
+  "purpose": "Model domain language, responsibilities, boundaries, and invariants from business behavior rather than from UI or file layout.",
+  "selection": {
+    "when": [
+      "A change crosses business responsibilities or domain boundaries.",
+      "Business rules, lifecycle transitions, ownership, or invariants are non-trivial."
+    ],
+    "skip_when": [
+      "The change is a local technical adjustment with no domain ownership or rule impact."
+    ]
+  },
+  "stages": [
+    {
+      "id": "discover_domain_language",
+      "flow_stage": "route",
+      "objective": "Identify domain terms, concepts, lifecycle, and ownership from business context and scenarios.",
+      "inputs": [
+        {
+          "kind": "record",
+          "name": "business_context",
+          "record_type": "BUS",
+          "required": true,
+          "description": "Business context."
+        },
+        {
+          "kind": "record",
+          "name": "scenarios",
+          "record_type": "SCN",
+          "required": true,
+          "description": "Relevant behavior scenarios."
+        },
+        {
+          "kind": "record",
+          "name": "requirements",
+          "record_type": "REQ",
+          "required": false,
+          "description": "Requirements that constrain the domain."
+        },
+        {
+          "kind": "evidence",
+          "name": "registered_sources",
+          "required": false,
+          "description": "Trusted source material."
+        }
+      ],
+      "outputs": [
+        {
+          "kind": "record",
+          "name": "domain_concepts",
+          "record_type": "DOM",
+          "required": true,
+          "description": "Domain concepts and responsibilities."
+        },
+        {
+          "kind": "artifact",
+          "name": "domain_document",
+          "path": "docs/dd/03-domain.md",
+          "required": true,
+          "description": "Human-reviewed domain model."
+        }
+      ],
+      "completion": [
+        {
+          "id": "language_consistent",
+          "verification": "agent_review",
+          "statement": "Important domain terms have stable meanings and are not silently conflated.",
+          "required": true
+        },
+        {
+          "id": "ownership_grounded",
+          "verification": "agent_review",
+          "statement": "Domain concepts are supported by business responsibilities or source evidence.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "map_boundaries",
+      "flow_stage": "implement",
+      "objective": "Map responsibilities and boundaries to the existing system design without inventing layers or aggregates.",
+      "inputs": [
+        {
+          "kind": "record",
+          "name": "domain_concepts",
+          "record_type": "DOM",
+          "required": true,
+          "description": "Reviewed domain concepts."
+        },
+        {
+          "kind": "record",
+          "name": "requirements",
+          "record_type": "REQ",
+          "required": false,
+          "description": "Requirements allocated to domain responsibilities."
+        }
+      ],
+      "outputs": [
+        {
+          "kind": "record",
+          "name": "domain_concepts",
+          "record_type": "DOM",
+          "required": true,
+          "description": "Domain concepts with justified boundaries and responsibilities."
+        }
+      ],
+      "completion": [
+        {
+          "id": "boundaries_justified",
+          "verification": "agent_review",
+          "statement": "Each proposed boundary follows a business responsibility, lifecycle, or invariant rather than file organization alone.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "define_invariants",
+      "flow_stage": "implement",
+      "objective": "Express business invariants and identify contradictions with behavior or requirements.",
+      "inputs": [
+        {
+          "kind": "record",
+          "name": "domain_concepts",
+          "record_type": "DOM",
+          "required": true,
+          "description": "Domain concepts and boundaries."
+        },
+        {
+          "kind": "record",
+          "name": "business_rules",
+          "record_type": "RULE",
+          "required": false,
+          "description": "Existing business rules."
+        },
+        {
+          "kind": "record",
+          "name": "scenarios",
+          "record_type": "SCN",
+          "required": true,
+          "description": "Behavior constraints."
+        },
+        {
+          "kind": "record",
+          "name": "requirements",
+          "record_type": "REQ",
+          "required": false,
+          "description": "Requirement constraints."
+        }
+      ],
+      "outputs": [
+        {
+          "kind": "record",
+          "name": "domain_concepts",
+          "record_type": "DOM",
+          "required": true,
+          "description": "Updated domain model."
+        },
+        {
+          "kind": "record",
+          "name": "business_rules",
+          "record_type": "RULE",
+          "required": true,
+          "description": "Explicit domain invariants and rules."
+        },
+        {
+          "kind": "artifact",
+          "name": "domain_document",
+          "path": "docs/dd/03-domain.md",
+          "required": true,
+          "description": "Updated domain model and invariants."
+        }
+      ],
+      "completion": [
+        {
+          "id": "invariants_explicit",
+          "verification": "agent_review",
+          "statement": "Each relevant invariant states the condition that must always hold and its business rationale.",
+          "required": true
+        },
+        {
+          "id": "conflicts_not_hidden",
+          "verification": "agent_review",
+          "statement": "Conflicts with scenarios or requirements are reported and routed back instead of silently resolved.",
+          "required": true
+        }
+      ]
+    }
+  ],
+  "feedback_routes": [
+    {
+      "when": "A domain boundary or invariant changes an observable business outcome.",
+      "target_flow": "route",
+      "target_method": "BDD",
+      "reason": "Revisit the affected behavior scenarios before implementation continues."
+    },
+    {
+      "when": "A domain rule exposes an incomplete or contradictory requirement.",
+      "target_flow": "route",
+      "target_method": "SDD",
+      "reason": "Reconcile the requirement and its acceptance condition."
+    }
+  ]
+}

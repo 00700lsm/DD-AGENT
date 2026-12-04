@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "dd-agent"
-version = "0.8.0"
+version = "0.9.0"
 requires-python = ">=3.10"
 description = "Behavior-first project bootstrap"
 dependencies = []
@@ -19,4 +19,4 @@ dd-agent = "ddagent.cli:main"
 include = ["ddagent*"]
 
 [tool.setuptools.package-data]
-ddagent = ["templates/*.md", "templates/*.json", "templates/references/*.md", "templates/flow/*.md"]
+ddagent = ["templates/*.md", "templates/*.json", "templates/flow/*.md", "templates/methods/*.json", "templates/methods/*/*.json", "templates/methods/*/*.md"]
