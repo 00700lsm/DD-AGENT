@@ -1,0 +1,43 @@
+"""Exercise the documented ZIP/source checkout entry point without installing a tool."""
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+
+class DistributionTests(unittest.TestCase):
+    def test_python_module_init_from_downloaded_source(self):
+        source_root = Path(__file__).resolve().parents[1]
+        with tempfile.TemporaryDirectory() as work_dir:
+            target = Path(work_dir) / "CustomerPortal"
+            env = {**os.environ, "PYTHONPATH": str(source_root)}
+            initialize = subprocess.run(
+                [sys.executable, "-m", "ddagent", "init", str(target), "--ai", "cursor"],
+                cwd=source_root,
+                env=env,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(initialize.returncode, 0, initialize.stdout + initialize.stderr)
+            self.assertTrue((target / "docs/dd/model.json").is_file())
+            self.assertTrue((target / ".cursor/skills/dd-business-discovery/SKILL.md").is_file())
+            self.assertFalse((target / ".claude/skills/dd-business-discovery/SKILL.md").exists())
+            self.assertFalse((target / "ddagent").exists())
+
+            result = subprocess.run(
+                [sys.executable, "-m", "ddagent", "check", "--project", str(target)],
+                cwd=source_root,
+                env=env,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertIn("PASS:", result.stdout)
+
+
+if __name__ == "__main__":
+    unittest.main()
