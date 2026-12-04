@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.5.1] - 2026-12-04
+- DD-AGENT 이름의 배경과 BDD/SDD/DDD/TDD/EDD 역할, Business Context 우선 이유 기록.
+- 그래프·단일 정본·개발 FSM의 선택 과정 및 agentic-core 변경 이력과 참고 구조 문서화.
+- DD별 실제 구현/미구현 상태를 독립 문서로 정리하고 README에 연결.
+
 ## [0.5.0] - 2026-12-04
 - GitHub raw run.py 직접 실행 진입점 추가 (패키지 설치 없이 임시 코드 실행).
 - README의 사전 도구 설치 지침을 제거하고 uvx/원격 Python 두 방식으로 단순화.

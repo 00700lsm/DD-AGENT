@@ -1,10 +1,22 @@
 # DD-AGENT
 
-**Behavior-first AI coding harness — v0.5.0**
+**Behavior-first AI coding harness — v0.5.1**
 
 사용자 업무의 목적과 행위를 출발점으로 요구사항을 만들고, 실행과 검증을 별도 제어하는 프로젝트용 하네스.
 
 > BDD는 무엇을 만들지 정의하고, Flow는 어떻게 만들지 제어한다.
+
+## 프로젝트 이름과 설계 의도
+
+**DD는 BDD·SDD·DDD·TDD·EDD 등 여러 Driven Development 관점을 참고했다는 의미**입니다. AGENT는 이를 코딩 AI와 자동화 하네스로 연결한다는 뜻이며, 각 DD마다 별도의 에이전트가 필요하다는 뜻은 아닙니다.
+
+기능 목록을 먼저 작성하기보다는 **업무의 목적과 사용자 행위를 BDD로 정의하고**, 이를 SDD·DDD·TDD·EDD까지 연결하는 것이 핵심입니다.
+
+실행 제어는 단일 **Flow + FSM(설계)**, 업무와 요구사항 관계는 단일 `model.json` 정본에 저장합니다. 관계 그래프는 필요할 때 계산합니다. **FSM 실행 엔진은 아직 구현되지 않았습니다.**
+
+- [프로젝트 이름과 설계 변경 이력](docs/design-history.md)
+- [BDD·SDD·DDD·TDD·EDD별 구현 현황](docs/dd-implementation-status.md)
+- [agentic-core에서 참고한 구조와 변경 근거](docs/design-history.md#5-agentic-core에서-참고한-점)
 
 ## 프로젝트에 적용하기
 
