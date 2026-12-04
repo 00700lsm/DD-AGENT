@@ -19,6 +19,7 @@
 
 ## 날짜별 기록
 
+- [2026-12-04 · AI 코딩 도구 범용성 및 호환성 점검](2026-12-04-ai-tool-compatibility-audit.md)
 - [2026-12-04 · FSM / 지식 그래프 / 온톨로지의 역할 분리](2026-12-04-fsm-knowledge-graph-ontology.md)
 - [2026-12-04 · 앞으로의 히스토리 운영 및 다음 작업 우선순위](2026-12-04-history-policy-and-next-steps.md)
 

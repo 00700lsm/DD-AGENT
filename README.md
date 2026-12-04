@@ -16,6 +16,7 @@
 
 - [프로젝트 이름과 설계 변경 이력](docs/design-history.md)
 - [날짜별 히스토리·기록 원칙](docs/history/README.md)
+- [AI 도구별 적용 범위 및 호환성 점검](docs/history/2026-12-04-ai-tool-compatibility-audit.md)
 - [FSM · 지식 그래프 · 온톨로지 설계 결정 이력](docs/history/2026-12-04-fsm-knowledge-graph-ontology.md)
 - [BDD·SDD·DDD·TDD·EDD별 구현 현황](docs/dd-implementation-status.md)
 - [agentic-core에서 참고한 구조와 변경 근거](docs/design-history.md#5-agentic-core에서-참고한-점)
