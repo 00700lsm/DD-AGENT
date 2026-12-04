@@ -1,6 +1,7 @@
 # DD-AGENT 로드맵
 
 ## Phase 1 — 업무 발견과 Behavior Clarify
+- [x] Spec Kit형 새 프로젝트 생성/기존 프로젝트 주입 (`init MyProject`, `init --here`)
 - [x] 문서 기반 프로젝트 초기화 CLI (md, txt, rst, PDF/DOCX 옵션 지원)
 - [x] 출처 스냅샷, SHA-256 및 문서 근거 대장
 - [x] AI Skill 설치 (.agents, .claude, .cursor)

@@ -1,8 +1,8 @@
 # Business Context & Behavior Clarify (Phase 1)
 
 ## 사용자가 해야 할 일
-1. 요구사항 문서를 준비한다.
-2. `dd-agent init --requirements <파일>`로 출처를 등록한다.
+1. 요구사항 문서를 준비한다. 대상 프로젝트명은 자유롭게 정한다.
+2. `dd-agent init <프로젝트명> --requirements <파일>`로 새 프로젝트를 만들거나, 기존 프로젝트에서 `dd-agent init --here`를 실행한다.
 3. AI에게 `dd-business-discovery` Skill을 사용해 업무 정의 및 BDD 시나리오를 작성하도록 요청한다.
 4. AI의 추론을 검토하고 근거 없는 업무 결정만 답한다.
 

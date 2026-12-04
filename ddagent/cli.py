@@ -1,4 +1,4 @@
-"""Human-friendly CLI: setup first, then ask coding agent to apply the skill."""
+"""Use DD-AGENT as a tool in a new or existing application project."""
 import argparse
 import sys
 from pathlib import Path
@@ -6,25 +6,50 @@ from pathlib import Path
 from .bootstrap import initialize, verify, read_manifest
 
 
+def _target(args):
+    if args.here:
+        if args.name not in (None, ".") or args.project is not None:
+            raise ValueError("--here는 프로젝트 이름 또는 --project와 함께 사용할 수 없습니다.")
+        return Path.cwd()
+    if args.name is not None and args.project is not None:
+        raise ValueError("프로젝트 위치는 이름 또는 --project 중 하나로 지정하세요.")
+    return args.project if args.project is not None else Path(args.name or ".")
+
+
 def main(argv=None):
-    parser = argparse.ArgumentParser(prog="dd-agent", description="요구사항을 기반으로 업무 정의 및 BDD 문서 초기화")
+    parser = argparse.ArgumentParser(
+        prog="dd-agent",
+        description="새 프로젝트를 생성하거나 기존 프로젝트에 DD Skill과 업무·BDD 문서를 적용",
+    )
     sub = parser.add_subparsers(dest="command")
-    init = sub.add_parser("init", help="요구사항 등록, Skill과 문서 템플릿 설치")
-    init.add_argument("--project", type=Path, default=Path.cwd())
+    init = sub.add_parser("init", help="새 프로젝트 생성 또는 기존 프로젝트에 DD 구조 적용")
+    init.add_argument("name", nargs="?", help="새 프로젝트 이름/경로 (생략: 현재 폴더)")
+    init.add_argument("--here", action="store_true", help="현재 프로젝트에 DD 구조 적용")
+    init.add_argument("--project", type=Path, help="기존 버전 호환: 대상 프로젝트 경로")
+    init.add_argument(
+        "--ai", choices=("all", "claude", "cursor", "generic"), default="all",
+        help="Skill 설치 대상. 기본값 all",
+    )
     init.add_argument("--requirements", type=Path, nargs="*", default=[], metavar="FILE")
-    status = sub.add_parser("status", help="현재 프로젝트 진행 상태")
+    status = sub.add_parser("status", help="프로젝트 진행 상태")
     status.add_argument("--project", type=Path, default=Path.cwd())
-    check = sub.add_parser("check", help="근거 자료 및 문서 정합성 확인")
+    check = sub.add_parser("check", help="근거 자료·문서 정합성 확인")
     check.add_argument("--project", type=Path, default=Path.cwd())
+
     args = parser.parse_args(argv)
     try:
         if args.command in (None, "init"):
-            project = getattr(args, "project", Path.cwd())
-            result = initialize(project, getattr(args, "requirements", []))
-            print("초기화 완료 — DD 방법론을 알 필요가 없습니다.")
-            print(f"등록한 근거: {result['source_count']}개 / 새 파일: {len(result['created'])}개")
-            print("이제 코딩 AI에 'DD Business Discovery Skill로 업무 정의와 BDD를 작성해줘'라고 요청하세요.")
-            print("시스템이 자동으로 모델 학습이나 의미 판단을 완료한 것은 아닙니다.")
+            if args.command is None:
+                project, requirements, ai = Path.cwd(), [], "all"
+            else:
+                project, requirements, ai = _target(args), args.requirements, args.ai
+            is_new = not project.exists()
+            result = initialize(project, requirements, create_missing=True, ai=ai)
+            print(f"DD-AGENT 적용 완료: {project.resolve()}")
+            print(f"프로젝트: {project.resolve().name} ({'새 프로젝트' if is_new else '기존 폴더'})")
+            print(f"근거 문서: {result['source_count']}건 / 생성된 파일: {len(result['created'])}개")
+            print("다음 단계: AI에게 DD Business Discovery Skill로 업무 정의와 BDD를 작성해달라고 요청하세요.")
+            print("앱 소스 코드는 자동 생성하지 않으며, 프로젝트 이름도 변경하지 않습니다.")
             return 0
         if args.command == "status":
             manifest = read_manifest(args.project)

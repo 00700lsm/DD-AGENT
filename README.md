@@ -1,36 +1,57 @@
 # DD-AGENT
 
-**Business-context & Behavior-first AI Coding Harness** · v0.2.0
+**Business-context & Behavior-first AI Coding Harness** · v0.3.0
 
 사용자 목적과 실제 업무를 먼저 이해한 뒤, 사용자 행위를 중심으로 요구사항과 구현을 도출하는 AI 개발 하네스.
 
 > 개발은 낙관적으로, 통합은 보수적으로, 검증은 결정론적으로.
 
-## 처음 시작하기
+## 바로 시작하기 — Spec Kit처럼
 
-BDD·SDD·DDD를 몰라도 됩니다. 기존 요구사항 문서를 준비하고 아래 명령만 사용하세요.
+**DD-AGENT 저장소를 직접 클론할 필요가 없습니다. 프로젝트 이름도 자유롭습니다.**
+[uv](https://docs.astral.sh/uv/)가 설치되어 있다면 단일 명령으로 실행할 수 있습니다.
+
+### 1. 새 프로젝트 생성 + DD-AGENT 적용
 
 ```bash
-# DD-AGENT 저장소에서 1회 설치
-python -m pip install -e .
-
-# 개발할 프로젝트 폴더에서 실행
-dd-agent init --requirements ./requirements.md
-# 여러 파일 동시 등록
-dd-agent init --requirements ./requirements.md ./rules.pdf ./workflow.docx
-# PDF / DOCX를 쓴다면 최초 1회
-python -m pip install -e '.[documents]'
-
-# 등록 상태 및 무결성 검사
-dd-agent status
-dd-agent check
+uvx --from git+https://github.com/00700lsm/DD-AGENT.git dd-agent init MyProject
 ```
 
-`.md`, `.txt`, `.rst`는 기본 지원하며 PDF/DOCX는 추가 의존성을 설치하면 텍스트를 추출합니다. 스캔 기반 PDF는 텍스트 추출이 불가능할 수 있습니다.
+`MyProject/` 폴더를 새로 만들고 그 안에 `README.md`, `docs/dd/`, `AGENTS.md`와 코딩 AI용 Skill을 설치합니다. 애플리케이션의 구현 언어나 소스 코드는 강제하지 않습니다.
 
-설치 후 코딩 AI에 **“DD Business Discovery Skill을 읽고 등록된 요구사항에서 업무를 정의하고 BDD 시나리오를 작성해줘”**라고 요청하면 됩니다. `AGENTS.md`와 호스트별 Skill이 필요한 자료와 문서를 안내합니다.
+### 2. 이미 있는 프로젝트에 적용
 
-*Phase 1에서는 CLI가 LLM을 직접 호출하거나 모델을 학습시키지 않습니다.* 원문을 보존하고 구조와 참조를 구성한 다음, 코딩 AI가 Skill에 따라 맥락을 해석하는 방식입니다.
+```bash
+cd MyExistingProject
+uvx --from git+https://github.com/00700lsm/DD-AGENT.git dd-agent init --here
+```
+
+`dd-agent init .`도 가능합니다. 기존 프로젝트의 소스와 README, 사람이 편집한 DD 문서는 덮어쓰지 않습니다.
+
+### 3. 요구사항 문서도 함께 등록
+
+```bash
+uvx --from git+https://github.com/00700lsm/DD-AGENT.git dd-agent init MyProject --requirements ./requirements.md
+```
+
+`--requirements` 경로는 **명령을 실행하는 현재 폴더 기준**입니다. MD, TXT, RST 문서를 기본 지원하고 PDF/DOCX는 문서 확장 의존성이 필요합니다.
+
+```bash
+uvx --from 'git+https://github.com/00700lsm/DD-AGENT.git[documents]' dd-agent init MyProject --requirements ./requirements.pdf
+```
+
+스캔 기반 PDF는 별도 텍스트 추출이 필요할 수 있습니다. `--ai cursor` / `--ai claude` / `--ai generic` / `--ai all`로 Skill 대상도 선택할 수 있습니다(기본값 `all`).
+
+자주 사용할 경우 선택적으로 시스템에 CLI를 한 번만 설치해도 됩니다.
+
+```bash
+uv tool install --from git+https://github.com/00700lsm/DD-AGENT.git dd-agent
+dd-agent init MyProject
+```
+
+이후 AI 코딩 도구에 **“DD Business Discovery Skill로 업무 정의와 BDD 시나리오를 작성해줘”**라고 요청하세요.
+
+*Phase 1에서는 CLI가 LLM을 직접 호출하거나 모델을 학습시키지 않습니다.* 요구사항 원문과 템플릿을 대상 프로젝트에 연결하고, 코딩 AI가 Skill에 따라 내용을 해석합니다.
 
 ## 전체 구조
 
@@ -71,7 +92,7 @@ flowchart LR
     SCN --> CHK
 ```
 
-`dd-agent init`는 대상 프로젝트에 다음을 생성합니다.
+`dd-agent init <프로젝트명>` 또는 `dd-agent init --here`는 **대상 프로젝트 안에** 다음을 생성합니다.
 
 - `docs/dd/index.md` — 문서 연결 지도
 - `docs/dd/source-index.md` — SRC-* 근거 대장
@@ -87,7 +108,7 @@ flowchart LR
 
 ## 구현 현황
 
-| 기능 | v0.2.0 |
+| 기능 | v0.3.0 |
 |---|---|
 | 원문 등록, 텍스트 추출, 해시 검증 | 구현 |
 | Skill 배포 및 연결 문서 템플릿 생성 | 구현 |

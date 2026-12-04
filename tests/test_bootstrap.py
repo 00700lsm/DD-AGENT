@@ -63,6 +63,42 @@ class BootstrapTests(unittest.TestCase):
         self.assertEqual(main(["check", "--project", str(self.project)]), 0)
         self.assertEqual(main(["status", "--project", str(self.project)]), 0)
 
+    def test_named_project_created_without_harness_clone(self):
+        root = self.project / "CustomerPortal"
+        source = self.project / "brief.md"
+        source.write_text("고객이 주문 내역을 확인한다.", encoding="utf-8")
+        self.assertEqual(main(["init", str(root), "--requirements", str(source)]), 0)
+        self.assertTrue((root / "README.md").is_file())
+        self.assertTrue((root / "docs/dd/index.md").is_file())
+        self.assertTrue((root / ".agents/skills/dd-business-discovery/SKILL.md").is_file())
+        self.assertFalse((root / "ddagent").exists())
+        self.assertIn("# CustomerPortal", (root / "README.md").read_text(encoding="utf-8"))
+        self.assertEqual(read_manifest(root)["sources"][0]["id"], "SRC-001")
+        self.assertEqual(main(["check", "--project", str(root)]), 0)
+
+    def test_here_is_idempotent_and_preserves_project(self):
+        existing = self.project / "existing-app"
+        existing.mkdir()
+        (existing / "README.md").write_text("# Existing App\n", encoding="utf-8")
+        (existing / "app.py").write_text("print('hello')\n", encoding="utf-8")
+        from unittest.mock import patch
+        with patch("ddagent.cli.Path.cwd", return_value=existing):
+            self.assertEqual(main(["init", "--here", "--ai", "cursor"]), 0)
+            self.assertEqual(main(["init", "--here", "--ai", "cursor"]), 0)
+        self.assertEqual((existing / "README.md").read_text(encoding="utf-8"), "# Existing App\n")
+        self.assertEqual((existing / "app.py").read_text(encoding="utf-8"), "print('hello')\n")
+        self.assertTrue((existing / ".cursor/skills/dd-business-discovery/SKILL.md").exists())
+        self.assertFalse((existing / ".claude/skills/dd-business-discovery/SKILL.md").exists())
+
+    def test_invalid_location_options_and_missing_source(self):
+        missing = self.project / "missing.md"
+        root = self.project / "should-not-exist"
+        self.assertEqual(main(["init", str(root), "--requirements", str(missing)]), 2)
+        self.assertFalse(root.exists())
+        self.assertEqual(main(["init", str(root), "--here"]), 2)
+        self.assertFalse(root.exists())
+        self.assertEqual(main(["init", str(root), "--project", str(self.project)]), 2)
+
 
 if __name__ == "__main__":
     unittest.main()

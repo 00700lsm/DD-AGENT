@@ -112,15 +112,31 @@ def source_index(manifest):
     return "\n".join(lines) + "\n"
 
 
-def _install_templates(project):
+def _install_templates(project, ai="all", new_project=False):
     created = []
+    if new_project:
+        readme = project / "README.md"
+        if not readme.exists():
+            _write(
+                readme,
+                f"# {project.name}\n\n"
+                "프로젝트 업무 정의 및 BDD 시나리오는 "
+                "[docs/dd/index.md](docs/dd/index.md)를 참고하세요.\n\n"
+                "DD-AGENT 도구가 적용된 독립적인 애플리케이션 프로젝트입니다.\n",
+            )
+            created.append("README.md")
     for name in DOCUMENTS:
         target = project / "docs/dd" / name
         if not target.exists():
             _write(target, PACKAGE_TEMPLATES.joinpath(name).read_text(encoding="utf-8"))
             created.append(str(target.relative_to(project)))
     skill = PACKAGE_TEMPLATES.joinpath("SKILL.md").read_text(encoding="utf-8")
-    for name in SKILLS:
+    active_skills = [SKILLS[0]]
+    if ai in ("all", "claude"):
+        active_skills.append(SKILLS[1])
+    if ai in ("all", "cursor"):
+        active_skills.append(SKILLS[2])
+    for name in active_skills:
         target = project / name
         if not target.exists():
             _write(target, skill)
@@ -144,14 +160,26 @@ def _install_templates(project):
     return created
 
 
-def initialize(project, requirement_paths):
+def initialize(project, requirement_paths, *, create_missing=False, ai="all"):
     project = Path(project).resolve()
-    if not project.is_dir():
-        raise ValueError(f"프로젝트 경로가 없습니다: {project}")
+    if ai not in ("all", "claude", "cursor", "generic"):
+        raise ValueError(f"지원하지 않는 AI 설정: {ai}")
+    new_project = not project.exists()
+    if new_project:
+        if not create_missing:
+            raise ValueError(f"프로젝트 경로가 없습니다: {project}")
+        # Validate paths before modifying the target.
+        for path in requirement_paths:
+            source = Path(path).resolve()
+            if not source.is_file():
+                raise ValueError(f"요구사항 파일이 없습니다: {source}")
+        project.mkdir(parents=True, exist_ok=False)
+    elif not project.is_dir():
+        raise ValueError(f"프로젝트 경로가 폴더가 아닙니다: {project}")
     manifest = read_manifest(project)
     for path in requirement_paths:
         _register(project, Path(path), manifest)
-    created = _install_templates(project)
+    created = _install_templates(project, ai=ai, new_project=new_project)
     _write(project / ".dd-agent/manifest.json", json.dumps(manifest, indent=2, ensure_ascii=False) + "\n")
     _write(project / "docs/dd/source-index.md", source_index(manifest))
     return {"source_count": len(manifest["sources"]), "created": created}
