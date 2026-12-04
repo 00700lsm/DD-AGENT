@@ -1,5 +1,7 @@
 # DD 프로젝트 문서 인덱스
 
+호출 예: Claude Code·Cursor에서 `/dd start`, `/dd bdd`; Codex에서는 `$dd start`, `$dd bdd`. Gemini CLI는 `/skills list`로 확인 후 `dd` Skill과 단계를 요청합니다. Skill은 공통 `SKILL.md`와 6개 `references/*.md` 지침을 사용합니다.
+
 업무 설명과 요구사항 문서를 제공하면 AI Skill이 Business Context → BDD → SDD → DDD → Verification → EDD 순서로 안내합니다.
 
 **데이터 정본은 [model.json](model.json) 하나입니다.** 문서의 표와 그림은 설명·검토용이며 레코드 관계를 중복 저장하는 별도의 정본이 아닙니다.

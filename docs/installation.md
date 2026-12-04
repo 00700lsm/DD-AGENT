@@ -101,9 +101,9 @@ CustomerPortal/
 │   ├── 03-domain.md
 │   ├── 04-verification.md
 │   └── 05-evaluation.md
-├── .agents/skills/dd-business-discovery/SKILL.md
-├── .claude/skills/dd-business-discovery/SKILL.md
-├── .cursor/skills/dd-business-discovery/SKILL.md
+├── .agents/skills/dd/SKILL.md
+├── .claude/skills/dd/SKILL.md
+├── .cursor/skills/dd/SKILL.md
 └── .dd-agent/  # Git 추적 제외
 ```
 

@@ -7,12 +7,13 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from . import __version__
-from .bootstrap import AGENT_SECTION, DOCUMENTS, PACKAGE_TEMPLATES, SKILLS, _write
+from .bootstrap import AGENT_SECTION, DOCUMENTS, PACKAGE_TEMPLATES, SKILLS, LEGACY_SKILLS, STAGES, _write
 
 STATE_PATH = Path("docs/dd/.dd-agent-install.json")
 MANAGED_DOCS = tuple(name for name in DOCUMENTS if name != "model.json")
 SKILL_FILE = "SKILL.md"
 LEGACY_SKILL = "SKILL-v0.5.1.md"
+LEGACY_SKILL_062 = "SKILL-v0.6.2.md"
 BEGIN = "<!-- dd-agent:begin -->"
 END = "<!-- dd-agent:end -->"
 
@@ -29,7 +30,12 @@ def _managed_templates() -> dict[str, str]:
         for name in MANAGED_DOCS
     }
     skill = PACKAGE_TEMPLATES.joinpath(SKILL_FILE).read_text(encoding="utf-8")
-    documents.update({name: skill for name in SKILLS})
+    for name in SKILLS:
+        documents[name] = skill
+        skill_directory = Path(name).parent.as_posix()
+        for stage in STAGES:
+            relative = f"{skill_directory}/references/{stage}.md"
+            documents[relative] = PACKAGE_TEMPLATES.joinpath("references", stage + ".md").read_text(encoding="utf-8")
     return documents
 
 
@@ -120,27 +126,96 @@ def update_project(project: Path, *, dry_run: bool = False) -> dict:
     state = _load_state(project)
     items = []
     writes = {}
+    deletes = []
     managed = _managed_templates()
-    legacy_skill = PACKAGE_TEMPLATES.joinpath(LEGACY_SKILL).read_text(encoding="utf-8")
+    legacy_fingerprints = {
+        _digest(PACKAGE_TEMPLATES.joinpath(path).read_text(encoding="utf-8"))
+        for path in (LEGACY_SKILL, LEGACY_SKILL_062)
+    }
+    # Never claim a modified historical Skill as DD-AGENT owned.
+    def owned_old(relative: str, expected: str) -> bool:
+        known = state["files"].get(relative)
+        return expected == known if known is not None else expected in legacy_fingerprints
+
     for relative, desired in managed.items():
         target = project / relative
         _assert_safe(project, target)
-        if not target.is_file():
-            items.append(UpdateItem(relative, "ABSENT", "설치되지 않았거나 삭제된 파일; 자동 생성하지 않음"))
+        wanted = _digest(desired)
+        if target.is_file():
+            current = target.read_text(encoding="utf-8")
+            actual = _digest(current)
+            expected = state["files"].get(relative)
+            if actual == wanted:
+                items.append(UpdateItem(relative, "CURRENT", "이미 최신"))
+                state["files"][relative] = wanted
+            elif actual == expected or (
+                expected is None and relative in SKILLS and actual in legacy_fingerprints
+            ):
+                items.append(UpdateItem(relative, "UPDATE", "설치 당시 파일과 일치"))
+                writes[relative] = desired
+                state["files"][relative] = wanted
+            else:
+                items.append(UpdateItem(relative, "CONFLICT", "사용자 수정 또는 설치 버전 확인 불가"))
             continue
-        current = target.read_text(encoding="utf-8")
-        actual, wanted = _digest(current), _digest(desired)
-        expected = state["files"].get(relative)
-        if actual == wanted:
-            items.append(UpdateItem(relative, "CURRENT", "이미 최신"))
-            state["files"][relative] = wanted
-        elif actual == expected or (expected is None and
-                                    relative in SKILLS and _digest(legacy_skill) == actual):
-            items.append(UpdateItem(relative, "UPDATE", "설치 당시 파일과 일치"))
-            writes[relative] = desired
-            state["files"][relative] = wanted
+
+        if relative in SKILLS:
+            previous_name = LEGACY_SKILLS[SKILLS.index(relative)]
+            previous = project / previous_name
+            _assert_safe(project, previous)
+            if previous.is_file():
+                actual = _digest(previous.read_text(encoding="utf-8"))
+                if owned_old(previous_name, actual):
+                    items.append(UpdateItem(relative, "MIGRATE", f"{previous_name} → {relative}"))
+                    writes[relative] = desired
+                    deletes.append(previous_name)
+                    state["files"].pop(previous_name, None)
+                    state["files"][relative] = wanted
+                else:
+                    items.append(UpdateItem(previous_name, "CONFLICT", "이전 Skill 사용자 수정 또는 이력 불명"))
+                continue
+
+        # A new reference is part of this release; install it only if a DD
+        # Skill is present or scheduled for safe migration. Do not recreate
+        # deliberately removed files after this release has been installed.
+        parent_skill = next((
+            name for name in SKILLS
+            if relative.startswith(Path(name).parent.as_posix() + "/references/")
+        ), None)
+        if parent_skill is not None and state.get("version") != __version__:
+            skill_target = project / parent_skill
+            _assert_safe(project, skill_target)
+            if parent_skill in writes or skill_target.is_file():
+                items.append(UpdateItem(relative, "INSTALL", "새 단계별 참조 지침"))
+                writes[relative] = desired
+                state["files"][relative] = wanted
+                continue
+        items.append(UpdateItem(relative, "ABSENT", "설치되지 않았거나 삭제된 파일; 자동 생성하지 않음"))
+
+    # When an old name and the new name coexist, remove the old copy
+    # only if the new target is verified to be current and the old copy
+    # is demonstrably unmodified. Never remove a user-edited legacy Skill.
+    for new_name, previous_name in zip(SKILLS, LEGACY_SKILLS):
+        previous = project / previous_name
+        _assert_safe(project, previous)
+        if previous_name in deletes or not previous.exists():
+            continue
+        new_target = project / new_name
+        _assert_safe(project, new_target)
+        new_is_current = new_name in writes or (
+            new_target.is_file() and
+            _digest(new_target.read_text(encoding="utf-8")) == _digest(managed[new_name])
+        )
+        if not new_is_current:
+            items.append(UpdateItem(previous_name, "CONFLICT", "이전 Skill과 새 Skill이 공존하며 확인 필요"))
+            continue
+        old_hash = _digest(previous.read_text(encoding="utf-8"))
+        if owned_old(previous_name, old_hash):
+            items.append(UpdateItem(previous_name, "MIGRATE", "이전 Skill 경로 정리"))
+            deletes.append(previous_name)
+            state["files"].pop(previous_name, None)
         else:
-            items.append(UpdateItem(relative, "CONFLICT", "사용자 수정 또는 설치 버전 확인 불가"))
+            items.append(UpdateItem(previous_name, "CONFLICT", "이전 Skill이 수정되어 보존"))
+
     agents = project / "AGENTS.md"
     _assert_safe(project, agents)
     if agents.is_file():
@@ -162,12 +237,14 @@ def update_project(project: Path, *, dry_run: bool = False) -> dict:
     if not dry_run:
         for relative, content in writes.items():
             _write(project / relative, content)
+        for relative in deletes:
+            (project / relative).unlink()
         state["version"] = __version__
         _save_state(project, state)
     return {
         "items": items,
         "dry_run": dry_run,
-        "updated": sum(x.action == "UPDATE" for x in items),
+        "updated": sum(x.action in ("UPDATE", "INSTALL", "MIGRATE") for x in items),
         "conflicts": sum(x.action == "CONFLICT" for x in items),
         "version": __version__,
     }

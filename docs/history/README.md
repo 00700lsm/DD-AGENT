@@ -19,6 +19,7 @@
 
 ## 날짜별 기록
 
+- [2026-12-04 · start 호출과 단계별 참조 파일 분리](2026-12-04-start-and-stage-references.md)
 - [2026-12-04 · 단계별 Skill 사용법 및 AI 간 영어 지침 규칙](2026-12-04-stage-skill-language-policy.md)
 - [2026-12-04 · README GitHub 화면 구성 및 가독성 개선](2026-12-04-readme-layout.md)
 - [2026-12-04 · README korean-humanizer 실제 윤문 반영](2026-12-04-readme-humanizer-applied.md)

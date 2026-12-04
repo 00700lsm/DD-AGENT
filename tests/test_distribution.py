@@ -23,8 +23,8 @@ class DistributionTests(unittest.TestCase):
             )
             self.assertEqual(initialize.returncode, 0, initialize.stdout + initialize.stderr)
             self.assertTrue((target / "docs/dd/model.json").is_file())
-            self.assertTrue((target / ".cursor/skills/dd-business-discovery/SKILL.md").is_file())
-            self.assertFalse((target / ".claude/skills/dd-business-discovery/SKILL.md").exists())
+            self.assertTrue((target / ".cursor/skills/dd/SKILL.md").is_file())
+            self.assertFalse((target / ".claude/skills/dd/SKILL.md").exists())
             self.assertFalse((target / "ddagent").exists())
 
             result = subprocess.run(

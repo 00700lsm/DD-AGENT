@@ -22,14 +22,33 @@ class BootstrapTests(unittest.TestCase):
         self.assertEqual(read_manifest(self.project)["sources"][0]["id"], "SRC-001")
         self.assertTrue((self.project / "docs/dd/00-business-context.md").exists())
         self.assertTrue((self.project / "docs/dd/01-behavior.md").exists())
-        self.assertTrue((self.project / ".agents/skills/dd-business-discovery/SKILL.md").exists())
-        self.assertTrue((self.project / ".claude/skills/dd-business-discovery/SKILL.md").exists())
+        self.assertTrue((self.project / ".agents/skills/dd/SKILL.md").exists())
+        self.assertTrue((self.project / ".claude/skills/dd/SKILL.md").exists())
         self.assertIn("korean-humanizer/instruction.md", (self.project / "AGENTS.md").read_text(encoding="utf-8"))
         self.assertIn("handoffs", (self.project / "AGENTS.md").read_text(encoding="utf-8"))
-        skill = (self.project / ".agents/skills/dd-business-discovery/SKILL.md").read_text(encoding="utf-8")
-        self.assertIn("Stage-by-stage collaboration", skill)
-        self.assertIn("Agent-to-agent materials: English", skill)
+        skill = (self.project / ".agents/skills/dd/SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("## Stage routing", skill)
+        self.assertIn("references/start.md", skill)
+        self.assertIn("Write agent-to-agent instructions", skill)
+        self.assertTrue((self.project / ".agents/skills/dd/references/verify.md").is_file())
+        self.assertTrue((self.project / ".cursor/skills/dd/references/edd.md").is_file())
         self.assertEqual(verify(self.project), [])
+
+    def test_skill_router_uses_one_entrypoint_and_stage_references(self):
+        initialize(self.project, [])
+        import re
+        skill = (self.project / ".agents/skills/dd/SKILL.md").read_text(encoding="utf-8")
+        self.assertRegex(skill, r"(?m)^name: dd$")
+        self.assertIn("argument-hint:", skill)
+        self.assertNotIn("/dd business", skill)
+        self.assertIn("/dd start", skill)
+        for stage in ("start", "bdd", "sdd", "ddd", "verify", "edd"):
+            for host in (".agents", ".claude", ".cursor"):
+                self.assertTrue((self.project / host / "skills" / "dd" / "references" / (stage + ".md")).is_file())
+        verify_text = (self.project / ".agents/skills/dd/references/verify.md").read_text(encoding="utf-8")
+        edd_text = (self.project / ".agents/skills/dd/references/edd.md").read_text(encoding="utf-8")
+        self.assertIn("Does the implementation satisfy", verify_text)
+        self.assertIn("development approach", edd_text)
 
     def test_idempotent_and_preserves_human_edits(self):
         req = self.project / "requirements.txt"
@@ -75,7 +94,7 @@ class BootstrapTests(unittest.TestCase):
         self.assertEqual(main(["init", str(root), "--requirements", str(source)]), 0)
         self.assertTrue((root / "README.md").is_file())
         self.assertTrue((root / "docs/dd/index.md").is_file())
-        self.assertTrue((root / ".agents/skills/dd-business-discovery/SKILL.md").is_file())
+        self.assertTrue((root / ".agents/skills/dd/SKILL.md").is_file())
         self.assertFalse((root / "ddagent").exists())
         self.assertIn("# CustomerPortal", (root / "README.md").read_text(encoding="utf-8"))
         self.assertEqual(read_manifest(root)["sources"][0]["id"], "SRC-001")
@@ -92,8 +111,8 @@ class BootstrapTests(unittest.TestCase):
             self.assertEqual(main(["init", "--here", "--ai", "cursor"]), 0)
         self.assertEqual((existing / "README.md").read_text(encoding="utf-8"), "# Existing App\n")
         self.assertEqual((existing / "app.py").read_text(encoding="utf-8"), "print('hello')\n")
-        self.assertTrue((existing / ".cursor/skills/dd-business-discovery/SKILL.md").exists())
-        self.assertFalse((existing / ".claude/skills/dd-business-discovery/SKILL.md").exists())
+        self.assertTrue((existing / ".cursor/skills/dd/SKILL.md").exists())
+        self.assertFalse((existing / ".claude/skills/dd/SKILL.md").exists())
 
     def test_invalid_location_options_and_missing_source(self):
         missing = self.project / "missing.md"

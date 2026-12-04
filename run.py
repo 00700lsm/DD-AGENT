@@ -56,6 +56,9 @@ def extract_package(data: bytes, destination: Path) -> None:
             elif len(rel) == 3 and rel[1] == "templates":
                 if not rel[2].endswith((".md", ".json")):
                     continue
+            elif len(rel) == 4 and rel[1:3] == ("templates", "references"):
+                if not rel[3].endswith(".md"):
+                    continue
             else:
                 continue
             if stat.S_ISLNK(info.external_attr >> 16):
@@ -78,6 +81,9 @@ def extract_package(data: bytes, destination: Path) -> None:
         "ddagent/__init__.py", "ddagent/cli.py", "ddagent/bootstrap.py",
         "ddagent/model.py", "ddagent/updater.py", "ddagent/templates/SKILL.md",
         "ddagent/templates/model.json",
+        "ddagent/templates/references/start.md",
+        "ddagent/templates/references/verify.md",
+        "ddagent/templates/references/edd.md",
     ]
     if any(not (destination / item).is_file() for item in required):
         raise ValueError("GitHub ZIP에 실행에 필요한 파일이 부족합니다.")

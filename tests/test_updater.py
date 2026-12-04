@@ -22,7 +22,7 @@ class UpgradeTests(unittest.TestCase):
 
     def test_init_tracks_only_unmodified_managed_files(self):
         state = json.loads((self.project / STATE_PATH).read_text(encoding="utf-8"))
-        self.assertEqual(state["version"], "0.6.2")
+        self.assertEqual(state["version"], "0.7.0")
         self.assertIn("docs/dd/index.md", state["files"])
         self.assertIn(SKILLS[0], state["files"])
         self.assertNotIn("docs/dd/model.json", state["files"])
@@ -77,7 +77,7 @@ class UpgradeTests(unittest.TestCase):
         self.assertEqual(result["updated"], 3)
         self.assertEqual(result["conflicts"], 0)
         for path in SKILLS:
-            self.assertIn("Updating managed files", (self.project / path).read_text(encoding="utf-8"))
+            self.assertIn("name: dd", (self.project / path).read_text(encoding="utf-8"))
         self.assertTrue((self.project / STATE_PATH).is_file())
         self.assertEqual(update_project(self.project)["updated"], 0)
 
@@ -114,6 +114,59 @@ class UpgradeTests(unittest.TestCase):
         self.assertEqual(main(["update", "--project", str(self.project), "--dry-run"]), 0)
         self.assertEqual(main(["update", "--project", str(self.project), "--here"]), 2)
         self.assertEqual(main(["update", "--project", str(self.project / "missing")]), 2)
+
+    def test_migrate_062_skill_to_short_name_and_install_references(self):
+        import hashlib
+        old_skill = PACKAGE_TEMPLATES.joinpath("SKILL-v0.6.2.md").read_text(encoding="utf-8")
+        state = json.loads((self.project / STATE_PATH).read_text(encoding="utf-8"))
+        state["version"] = "0.6.2"
+        model_path = self.project / "docs/dd/model.json"
+        model_before = model_path.read_bytes()
+        for fresh in SKILLS:
+            previous = fresh.replace("/dd/SKILL.md", "/dd-business-discovery/SKILL.md")
+            previous_path = self.project / previous
+            previous_path.parent.mkdir(parents=True, exist_ok=True)
+            previous_path.write_text(old_skill, encoding="utf-8")
+            (self.project / fresh).unlink()
+            state["files"].pop(fresh, None)
+            state["files"][previous] = hashlib.sha256(old_skill.encode("utf-8")).hexdigest()
+            for stage in ("start", "bdd", "sdd", "ddd", "verify", "edd"):
+                ref = (self.project / fresh).parent / "references" / (stage + ".md")
+                ref.unlink()
+                state["files"].pop(ref.relative_to(self.project).as_posix(), None)
+        (self.project / STATE_PATH).write_text(json.dumps(state), encoding="utf-8")
+        original_state = (self.project / STATE_PATH).read_bytes()
+        dry = update_project(self.project, dry_run=True)
+        self.assertGreater(dry["updated"], 0)
+        self.assertEqual((self.project / STATE_PATH).read_bytes(), original_state)
+        self.assertTrue((self.project / SKILLS[0].replace("/dd/SKILL.md", "/dd-business-discovery/SKILL.md")).is_file())
+        changed = update_project(self.project)
+        self.assertEqual(changed["conflicts"], 0)
+        for fresh in SKILLS:
+            self.assertTrue((self.project / fresh).exists())
+            self.assertFalse((self.project / fresh.replace("/dd/SKILL.md", "/dd-business-discovery/SKILL.md")).exists())
+            for stage in ("start", "bdd", "sdd", "ddd", "verify", "edd"):
+                ref = (self.project / fresh).parent / "references" / (stage + ".md")
+                self.assertTrue(ref.is_file())
+        self.assertEqual(model_path.read_bytes(), model_before)
+        self.assertEqual(update_project(self.project)["updated"], 0)
+
+    def test_modified_legacy_skill_is_not_deleted_or_claimed(self):
+        state = json.loads((self.project / STATE_PATH).read_text(encoding="utf-8"))
+        state["version"] = "0.6.2"
+        fresh = SKILLS[0]
+        former = fresh.replace("/dd/SKILL.md", "/dd-business-discovery/SKILL.md")
+        old_file = self.project / former
+        old_file.parent.mkdir(parents=True, exist_ok=True)
+        old_file.write_text("USER-EDITED-SKILL", encoding="utf-8")
+        (self.project / fresh).unlink()
+        state["files"].pop(fresh, None)
+        (self.project / STATE_PATH).write_text(json.dumps(state), encoding="utf-8")
+        result = update_project(self.project)
+        self.assertGreaterEqual(result["conflicts"], 1)
+        self.assertTrue(old_file.is_file())
+        self.assertEqual(old_file.read_text(encoding="utf-8"), "USER-EDITED-SKILL")
+        self.assertFalse((self.project / fresh).exists())
 
     def test_symlink_target_never_followed(self):
         external = self.project.parent / "external.md"
