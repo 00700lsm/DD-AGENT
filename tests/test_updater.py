@@ -22,7 +22,7 @@ class UpgradeTests(unittest.TestCase):
 
     def test_init_tracks_only_unmodified_managed_files(self):
         state = json.loads((self.project / STATE_PATH).read_text(encoding="utf-8"))
-        self.assertEqual(state["version"], "0.8.0")
+        self.assertEqual(state["version"], "0.9.0")
         self.assertIn("docs/dd/index.md", state["files"])
         self.assertIn(SKILLS[0], state["files"])
         self.assertNotIn("docs/dd/model.json", state["files"])
@@ -174,7 +174,7 @@ class UpgradeTests(unittest.TestCase):
         state["version"] = "0.7.1"
         for name in SKILLS:
             directory = (self.project / name).parent
-            for child in ("flow/route.md", "flow/implement.md", "flow/verify.md", "flow/record.md", "references/tdd.md"):
+            for child in ("flow/route.md", "flow/implement.md", "flow/verify.md", "flow/record.md", "methods/method.schema.json", *[f"methods/{method}/{file}" for method in ("bdd", "sdd", "ddd", "tdd", "edd") for file in ("method.json", "procedure.md")]):
                 path = directory / child
                 path.unlink()
                 state["files"].pop(path.relative_to(self.project).as_posix(), None)
