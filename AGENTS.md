@@ -20,7 +20,8 @@
 ## Development conventions
 
 - Start from business objectives and observable user behaviors. Derive features from BDD scenarios rather than inventing a feature list first.
-- The **only currently shipped project Skill** is `ddagent/templates/SKILL.md + ddagent/templates/references/*.md`, installed as `dd`. It guides Start (Business Context) → BDD → SDD → DDD → Verify → EDD in a **manual, agent-driven sequence**. Do not claim that separate stage Skills, slash commands, semantic evaluation, or an automated execution FSM exist.
+- The **only currently shipped project Skill** is `ddagent/templates/SKILL.md + ddagent/templates/references/*.md`, installed as `dd`. It guides Start (Business Context) → BDD → SDD → DDD → Verify → EDD and provides a read-only `next` navigator. Prefer **implicit Skill selection** for relevant project work and continue unblocked stages, but pause on missing goals, material decisions, or explicit one-stage requests. This is still agent-guided, not a code-enforced state machine. Do not claim that separate stage Skills, slash commands, semantic evaluation, or an automated execution FSM exist.
+- Without source documents or a clear goal, ask one direct business-purpose question; do not create invented requirements. Source files are optional. `next` recommends a stage without writes; `dd-agent check` remains structural verification, and EDD evaluates outcomes.
 - Use `docs/dd/model.json` as the single machine-readable source of truth for IDs, links, statuses, and evidence references. Human-facing Markdown is for description and review, not a second structured registry.
 - Compute relationships through `dd-agent graph`. Do not add a persistent graph database or ontology engine without a demonstrated need.
 - Proposed execution architecture: `Route → Implement → Verify → Record` with one task FSM, and a DAG only for genuine task dependencies. This runtime is **not yet implemented**.

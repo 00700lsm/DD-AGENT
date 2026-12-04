@@ -29,6 +29,14 @@ class BootstrapTests(unittest.TestCase):
         skill = (self.project / ".agents/skills/dd/SKILL.md").read_text(encoding="utf-8")
         self.assertIn("## Stage routing", skill)
         self.assertIn("references/start.md", skill)
+        self.assertIn("references/next.md", skill)
+        self.assertIn("Automatic routing (best effort)", skill)
+        self.assertIn("requirements file is **optional**", skill)
+        next_doc = (self.project / ".agents/skills/dd/references/next.md").read_text(encoding="utf-8")
+        self.assertIn("No writes", next_doc)
+        start_doc = (self.project / ".agents/skills/dd/references/start.md").read_text(encoding="utf-8")
+        self.assertIn("No requirement document and no project direction?", start_doc)
+        self.assertIn("A requirements file is optional", (self.project / "AGENTS.md").read_text(encoding="utf-8"))
         self.assertIn("Write agent-to-agent instructions", skill)
         self.assertTrue((self.project / ".agents/skills/dd/references/verify.md").is_file())
         self.assertTrue((self.project / ".cursor/skills/dd/references/edd.md").is_file())
@@ -42,7 +50,7 @@ class BootstrapTests(unittest.TestCase):
         self.assertIn("argument-hint:", skill)
         self.assertNotIn("/dd business", skill)
         self.assertIn("/dd start", skill)
-        for stage in ("start", "bdd", "sdd", "ddd", "verify", "edd"):
+        for stage in ("start", "next", "bdd", "sdd", "ddd", "verify", "edd"):
             for host in (".agents", ".claude", ".cursor"):
                 self.assertTrue((self.project / host / "skills" / "dd" / "references" / (stage + ".md")).is_file())
         verify_text = (self.project / ".agents/skills/dd/references/verify.md").read_text(encoding="utf-8")

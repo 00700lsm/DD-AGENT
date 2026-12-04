@@ -22,7 +22,7 @@ class UpgradeTests(unittest.TestCase):
 
     def test_init_tracks_only_unmodified_managed_files(self):
         state = json.loads((self.project / STATE_PATH).read_text(encoding="utf-8"))
-        self.assertEqual(state["version"], "0.7.0")
+        self.assertEqual(state["version"], "0.7.1")
         self.assertIn("docs/dd/index.md", state["files"])
         self.assertIn(SKILLS[0], state["files"])
         self.assertNotIn("docs/dd/model.json", state["files"])
@@ -167,6 +167,24 @@ class UpgradeTests(unittest.TestCase):
         self.assertTrue(old_file.is_file())
         self.assertEqual(old_file.read_text(encoding="utf-8"), "USER-EDITED-SKILL")
         self.assertFalse((self.project / fresh).exists())
+
+    def test_add_next_reference_to_existing_unmodified_project(self):
+        state_path = self.project / STATE_PATH
+        state = json.loads(state_path.read_text(encoding="utf-8"))
+        state["version"] = "0.7.0"
+        for skill in SKILLS:
+            next_path = (self.project / skill).parent / "references" / "next.md"
+            next_path.unlink()
+            state["files"].pop(next_path.relative_to(self.project).as_posix(), None)
+        state_path.write_text(json.dumps(state), encoding="utf-8")
+        preview = update_project(self.project, dry_run=True)
+        self.assertTrue(any(x.action == "INSTALL" and x.path.endswith("/next.md") for x in preview["items"]))
+        self.assertFalse((self.project / SKILLS[0]).parent.joinpath("references/next.md").exists())
+        applied = update_project(self.project)
+        self.assertEqual(applied["conflicts"], 0)
+        for skill in SKILLS:
+            self.assertTrue(((self.project / skill).parent / "references/next.md").is_file())
+        self.assertEqual(update_project(self.project)["updated"], 0)
 
     def test_symlink_target_never_followed(self):
         external = self.project.parent / "external.md"

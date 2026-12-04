@@ -7,6 +7,8 @@
 - [x] AI Skill 및 업무/BDD/SDD/DDD/TDD/EDD 문서 템플릿
 - [x] 단일 Skill의 단계별 사용 안내 및 영어 AI 지침 정책 (v0.6.2)
 - [x] `/dd start` 호출 및 단계별 `references/*.md` 점진적 로딩 (v0.7.0)
+- [x] 자동 Skill 선택·빈 입력 Clarify·읽기 전용 `/dd next` 안내 지침 (v0.7.1)
+- [ ] LLM 비의존 상태 기반 확정적 단계 라우팅, 사용자 승인·재개 실행기
 - [ ] Spec Kit처럼 단계별 독립 호출 명령 및 자동 상태 전이
 - [x] 단일 구조화 정본 `docs/dd/model.json`과 기본 참조 검증
 - [x] 조회 시 관계 그래프 계산 (`dd-agent graph`) — 별도 그래프 영속화 없음

@@ -55,10 +55,13 @@ uvx --from git+https://github.com/00700lsm/DD-AGENT.git dd-agent init --here --r
 <a id="workflow"></a>
 ## 🧩 2. Skill을 단계별로 사용하세요
 
-**프로젝트 초기화 뒤에는 AI 채팅창에서 Skill을 호출**합니다. `uvx`는 초기화·검사·갱신에만 필요합니다.
+**평소에는 슬래시 명령을 입력하지 않아도 됩니다.** 프로젝트에서 업무 목적·기능·요구사항을 요청하면 AI가 `dd` Skill을 자동으로 선택하도록 지침을 제공합니다. 문서가 전혀 없다면 업무 목표를 먼저 질문하고, 막히지 않는 단계는 이어서 진행하도록 안내합니다.
+
+단, **자동 선택은 코딩 AI의 판단에 따라 달라지며 완전한 자동화가 아닙니다.** 방향이 헷갈리면 `/dd next`(Codex: `$dd next`)로 다음 단계를 추천받을 수 있어요. `dd-agent check`는 구조 검사이고, EDD는 성과 평가이므로 역할이 다릅니다. `uvx`는 초기화·검사·갱신에만 필요합니다.
 
 | 단계 | Claude Code · Cursor | Codex | 결과 |
 | :--- | :--- | :--- | :--- |
+| 현재 단계 추천 | `/dd next` | `$dd next` | 현재 상태·다음 단계 제안 (파일 변경 없음) |
 | ① 업무 맥락 파악 | `/dd start` | `$dd start` | `00-business-context.md` |
 | ② 행동 시나리오 | `/dd bdd` | `$dd bdd` | `01-behavior.md` |
 | ③ 요구사항 | `/dd sdd` | `$dd sdd` | `02-requirements.md` |
@@ -77,6 +80,7 @@ Cursor는 채팅창의 `/` 메뉴에서 Skill을 선택합니다. Gemini CLI는 
 ├── SKILL.md            # 공통 규칙·단계 선택
 └── references/
     ├── start.md        # 목적과 업무 맥락
+    ├── next.md         # 다음 단계 추천
     ├── bdd.md          # 시나리오
     ├── sdd.md          # 요구사항
     ├── ddd.md          # 도메인
@@ -122,7 +126,7 @@ flowchart TD
     MODEL --> GRAPH["dd-agent check / graph<br/>구조 검사·관계 조회"]
 ```
 
-이 도식은 **AI가 단일 Skill의 단계별 지침에 따라 문서를 작성하는 흐름**입니다. CLI가 여섯 단계를 자동 실행하는 것은 아닙니다. 사용자 검토가 필요한 정책은 `OPEN`으로 남기고, 확인 없이 `CONFIRMED`로 바꾸지 않습니다.
+이 도식은 **AI가 단일 Skill의 단계별 지침에 따라 문서를 작성하는 흐름**입니다. 요구사항이 없거나 목적이 불분명하면 `start`가 먼저 질문합니다. 현재 상태를 확인하려면 `next`를 사용할 수 있으며, CLI가 단계를 자동 실행하는 것은 아닙니다. 사용자 검토가 필요한 정책은 `OPEN`으로 남기고, 확인 없이 `CONFIRMED`로 바꾸지 않습니다.
 
 ### 향후 구현할 개발 실행 구조
 
@@ -240,7 +244,8 @@ curl -fsSL https://raw.githubusercontent.com/00700lsm/DD-AGENT/main/run.py | pyt
 | :--- | :---: |
 | 프로젝트 초기화·기존 프로젝트 적용 | ✅ 구현 |
 | **DD 단일 Skill** | ✅ 제공 |
-| 단계별 산출물 문서와 `model.json` 기본 구조 | ✅ 제공 |
+| 단계별 산출물 문서와 `model.json` 기본 구조 | ✅ 제공
+| `next` 안내와 빈 요구사항에서의 질문 지침 | ✅ Skill 지침 |
 | 요구사항 출처 해시·ID 구조 검사·관계 조회 | ✅ 구현 |
 | 사용자 수정 파일을 보존하는 업데이트 | ✅ 구현 |
 | 별도 단계별 Skill·슬래시 명령 | ⏳ 미구현 |
