@@ -8,6 +8,14 @@
 - 저장소를 수정할 때 관련 이력을 같은 커밋에 추가하고 색인을 갱신한다. 기록에 구현/설계/미검증을 명확히 분리한다.
 - 업무 자료/비밀은 히스토리로 복사하지 않는다.
 
+## 사람이 읽는 한국어 문서 윤문 (필수)
+
+- **적용 대상:** README, 사용 가이드, 설계 문서, `docs/history/` 기록, 사람이 검토하는 `docs/dd/*.md`, CHANGELOG, 사용자에게 공개할 설명 문구. 새로 작성하거나 수정한 부분은 공개·커밋 전에 **`korean-humanizer` 스킬의 실제 윤문 지침**을 적용한다.
+- **적용 제외:** AI가 읽는 `AGENTS.md`, `SKILL.md`, 프롬프트·규칙 파일, JSON/YAML·스키마, 코드·명령어·테스트 데이터, 인용 원문. 기술적 정확성이 필요한 부분을 문체 때문에 바꾸지 않는다.
+- **스킬 원본:** [korean-humanizer/SKILL.md](https://github.com/NomaDamas/k-skill/blob/main/korean-humanizer/SKILL.md). `npx -y @nomadamas/k-skill@0 instruct korean-humanizer`를 사용하거나, 실행할 수 없는 환경에서는 [실제 instruction.md](https://github.com/NomaDamas/k-skill/blob/main/korean-humanizer/instruction.md)를 읽고 동일한 기준으로 윤문한다. **기능 소개문만 보고 적용했다고 주장하지 않는다.**
+- **윤문 원칙:** 번역체·상투어·과한 명사화·피동·불필요한 강조·반복을 줄이되, **의미·사실·수치·날짜·링크·경로·코드·표준 용어는 그대로 보존**한다. 원래의 기술 문서 문체를 유지하고 억지로 구어체로 바꾸지 않는다.
+- 스킬을 읽지 못한 경우 적용했다고 말하지 않고 그 한계를 남긴다. 윤문을 이유로 사용자 요구사항이나 결정 사항을 임의로 바꾸지 않는다.
+
 ## 개발 기준
 
 - 사용자 목적과 실제 업무를 먼저 정의하고 BDD 시나리오에서 기능을 도출한다.

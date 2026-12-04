@@ -19,6 +19,7 @@
 
 ## 날짜별 기록
 
+- [2026-12-04 · 사람이 읽는 문서에 korean-humanizer 윤문 규칙 적용](2026-12-04-human-facing-document-style-rule.md)
 - [2026-12-04 · 안전 업데이트와 Windows 지원](2026-12-04-safe-update-windows.md)
 - [2026-12-04 · uvx 업데이트 한계와 향후 update 명령](2026-12-04-uvx-update-limitation.md)
 - [2026-12-04 · uvx 초기화 결과와 하네스 구현 범위 점검](2026-12-04-uvx-scaffold-review.md)

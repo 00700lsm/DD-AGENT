@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.6.1] - 2026-12-04
+- 사람이 읽는 한국어 문서는 korean-humanizer 실제 지침에 따라 윤문하도록 AGENTS.md 규칙 추가.
+- 신규 프로젝트의 AGENTS.md 관리 블록에도 같은 작성 방침 반영. AI 지침·코드·정본 데이터는 적용 제외.
+
 ## [0.6.0] - 2026-12-04
 - `dd-agent update [--here|--project PATH] [--dry-run]`로 관리 Skill/템플릿 해시 기반 안전 갱신.
 - `docs/dd/.dd-agent-install.json`에 관리 파일별 기준 SHA-256 저장, 사용자 변경 및 모델 정본 보존.

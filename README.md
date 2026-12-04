@@ -1,6 +1,6 @@
 # DD-AGENT
 
-**Behavior-first AI coding harness — v0.6.0**
+**Behavior-first AI coding harness — v0.6.1**
 
 사용자 업무의 목적과 행위를 출발점으로 요구사항을 만들고, 실행과 검증을 별도 제어하는 프로젝트용 하네스.
 

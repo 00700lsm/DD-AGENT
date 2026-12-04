@@ -22,12 +22,17 @@ class UpgradeTests(unittest.TestCase):
 
     def test_init_tracks_only_unmodified_managed_files(self):
         state = json.loads((self.project / STATE_PATH).read_text(encoding="utf-8"))
-        self.assertEqual(state["version"], "0.6.0")
+        self.assertEqual(state["version"], "0.6.1")
         self.assertIn("docs/dd/index.md", state["files"])
         self.assertIn(SKILLS[0], state["files"])
         self.assertNotIn("docs/dd/model.json", state["files"])
         self.assertNotIn("README.md", state["files"])
         self.assertIn("AGENTS.md", state["blocks"])
+
+    def test_agent_instruction_requires_humanizer_only_for_human_docs(self):
+        agents = (self.project / "AGENTS.md").read_text(encoding="utf-8")
+        self.assertIn("korean-humanizer/instruction.md", agents)
+        self.assertIn("Do not run prose rewriting on agent instructions", agents)
 
     def test_dry_run_does_not_write_anything(self):
         file = self.project / SKILLS[0]
