@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dd-agent"
+version = "0.2.0"
+requires-python = ">=3.10"
+description = "Behavior-first project bootstrap"
+dependencies = []
+
+[project.optional-dependencies]
+documents = ["pypdf>=5.0", "python-docx>=1.1"]
+
+[project.scripts]
+dd-agent = "ddagent.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["ddagent*"]
+
+[tool.setuptools.package-data]
+ddagent = ["templates/*.md"]

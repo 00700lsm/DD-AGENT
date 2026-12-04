@@ -3,6 +3,11 @@
 .env.*
 !.env.example
 __pycache__/
+*.py[cod]
 .venv/
 node_modules/
 .work/
+.dd-agent/
+*.egg-info/
+build/
+dist/
