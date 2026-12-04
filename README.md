@@ -1,89 +1,55 @@
 # DD-AGENT
 
-**Behavior-first AI coding harness — v0.4.1**
+**Behavior-first AI coding harness — v0.5.0**
 
-사용자 업무의 목적과 행위를 출발점으로 요구사항을 만들고, 실행과 검증을 별도 제어하는 프로젝트용 개발 하네스.
+사용자 업무의 목적과 행위를 출발점으로 요구사항을 만들고, 실행과 검증을 별도 제어하는 프로젝트용 하네스.
 
 > BDD는 무엇을 만들지 정의하고, Flow는 어떻게 만들지 제어한다.
 
 ## 프로젝트에 적용하기
 
-DD-AGENT는 **독립적인 애플리케이션 프로젝트에 업무 정의·BDD 문서·AI Skill을 추가하는 도구**입니다. 프로젝트 이름을 DD-AGENT로 만들 필요도, 특정 프레임워크를 선택할 필요도 없습니다.
+DD-AGENT는 기존 또는 새 프로젝트 안에 업무·BDD 문서와 AI Skill을 추가합니다. 프로젝트 이름과 기술 스택은 그대로 유지됩니다.
 
-설치 방법에 따라 동일한 `init` 명령을 사용합니다.
-
-### A. 별도 설치 없이 실행 (uv)
-
-[uv](https://docs.astral.sh/uv/)가 있는 경우:
+### A. uv로 바로 실행
 
 ```bash
-# 새 프로젝트 생성 + DD-AGENT 적용
+# 새 프로젝트
 uvx --from git+https://github.com/00700lsm/DD-AGENT.git dd-agent init MyProject
 
-# 기존 프로젝트에 적용
+# 기존 프로젝트
 cd MyProject
 uvx --from git+https://github.com/00700lsm/DD-AGENT.git dd-agent init --here
 
-# 요구사항 문서도 등록
+# 요구사항도 함께 등록
 uvx --from git+https://github.com/00700lsm/DD-AGENT.git dd-agent init AnotherProject --requirements ./requirements.md
 ```
 
-### B. GitHub ZIP을 직접 다운로드해서 적용 (uv / pip 설치 불필요)
+### B. GitHub Python 파일을 바로 실행
 
-1. [DD-AGENT GitHub](https://github.com/00700lsm/DD-AGENT)에서 **Code → Download ZIP**으로 내려받아 압축을 풉니다.
-2. 압축을 푼 `DD-AGENT-main` 폴더에서 Python 3.10 이상으로 아래 명령을 실행합니다.
-
-```bash
-cd ~/Downloads/DD-AGENT-main
-
-# 이름이 자유로운 새 프로젝트 생성
-python3 -m ddagent init ~/Developers/work/MyProject
-
-# 기존 프로젝트에도 적용 가능
-python3 -m ddagent init ~/Developers/work/ExistingProject
-
-# 요구사항 문서를 함께 등록 (절대 경로 권장)
-python3 -m ddagent init ~/Developers/work/MyProject --requirements ~/Documents/requirements.md
-```
-
-이는 **다운로드한 DD-AGENT 소스에서 초기화 프로그램만 실행하는 방식**입니다. 실제 프로젝트에는 Skill과 문서만 배치되며 `ddagent/` 소스 전체가 복사되지 않습니다.
-
-> 주의: 다운로드한 하네스 폴더 안에서 `--here`를 실행하면 실제 개발 프로젝트가 아니라 그 하네스 폴더에 적용됩니다. ZIP 사용 시에는 대상 프로젝트 경로를 인자로 지정하세요.
-
-Git 클론도 동일하게 사용할 수 있습니다. 자세한 설명은 [설치 및 프로젝트 적용 가이드](docs/installation.md)를 참고하세요.
-
-### C. 한 번 설치하고 계속 사용 (uv tool / pipx)
+**Python 3.10 이상과 curl만 있으면 됩니다.** 별도 Python 패키지 설치나 저장소 클론은 필요 없습니다.
 
 ```bash
-# uv tool을 사용하는 경우
-uv tool install --from git+https://github.com/00700lsm/DD-AGENT.git dd-agent
+# 새 프로젝트
+curl -fsSL https://raw.githubusercontent.com/00700lsm/DD-AGENT/main/run.py | python3 - init MyProject
 
-# 또는 pipx를 사용하는 경우
-pipx install git+https://github.com/00700lsm/DD-AGENT.git
-
-# 설치 후 어느 프로젝트에서든 사용
-dd-agent init MyProject
+# 기존 프로젝트
 cd MyProject
-dd-agent check
-dd-agent graph
+curl -fsSL https://raw.githubusercontent.com/00700lsm/DD-AGENT/main/run.py | python3 - init --here
+
+# 요구사항 파일도 함께
+curl -fsSL https://raw.githubusercontent.com/00700lsm/DD-AGENT/main/run.py | python3 - init AnotherProject --requirements ./requirements.md
 ```
 
-### D. Python 가상환경에 직접 설치
-
-ZIP을 풀거나 Git으로 클론한 DD-AGENT 소스 폴더에서:
+`run.py`는 GitHub에서 필요한 Python 코드·템플릿만 임시로 내려받아 CLI를 실행하고 정리합니다. 원격 코드 실행 전에는 [run.py 소스](run.py)를 확인하세요. 파일을 먼저 내려받아 검토하려면:
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install .
-
-# 대상 프로젝트를 지정하여 적용
-dd-agent init ~/Developers/work/MyProject
+curl -fsSL -o dd-agent-run.py https://raw.githubusercontent.com/00700lsm/DD-AGENT/main/run.py
+python3 dd-agent-run.py init MyProject
 ```
 
-Windows용 명령과 PDF/DOCX 확장 설치, 적용 결과 등은 [설치 가이드](docs/installation.md)에 정리했습니다.
+자세한 내용은 [프로젝트 적용 가이드](docs/installation.md)를 참고하세요. PDF/DOCX는 별도 파서가 필요하며 기본 Python 실행은 MD/TXT/RST 문서용입니다.
 
-초기화 후 코딩 AI에게 **“DD Business Discovery Skill을 읽고 등록된 요구사항에서 업무를 정의하고 BDD 시나리오를 작성해줘”**라고 요청합니다. Phase 1에서는 CLI 자체가 LLM을 실행하거나 모델을 학습시키지 않습니다.
+초기화 후 AI 코딩 도구에 **“DD Business Discovery Skill을 읽고 업무 정의와 BDD 시나리오를 작성해줘”**라고 요청하세요. Phase 1에서는 CLI가 LLM을 직접 호출하지 않습니다.
 
 ## 아키텍처
 
@@ -158,4 +124,4 @@ dd-agent graph   # 관계 계산/출력 (영속화 없음)
 
 구조 검사는 비즈니스 요구사항의 정확성이나 완전성을 보장하지 않습니다.
 
-[상세 설계](docs/architecture.md) · [설치 안내](docs/installation.md) · [로드맵](docs/roadmap.md) · [커밋 버전 정책](docs/versioning.md) · [Changelog](CHANGELOG.md)
+[상세 설계](docs/architecture.md) · [적용 가이드](docs/installation.md) · [로드맵](docs/roadmap.md) · [커밋 버전 정책](docs/versioning.md) · [Changelog](CHANGELOG.md)

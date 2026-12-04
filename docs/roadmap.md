@@ -2,7 +2,7 @@
 
 ## Phase 1 — 업무 맥락과 BDD
 - [x] 프로젝트별 독립 초기화 / 기존 프로젝트 적용
-- [x] ZIP·Git 클론·uvx·uv tool·pipx·Python 가상환경의 적용 안내
+- [x] uvx 및 GitHub Python 파일 직접 실행
 - [x] 요구사항 문서 수집·해시·출처 색인
 - [x] AI Skill 및 업무/BDD/SDD/DDD/TDD/EDD 문서 템플릿
 - [x] 단일 구조화 정본 `docs/dd/model.json`과 기본 참조 검증
