@@ -22,7 +22,7 @@ class UpgradeTests(unittest.TestCase):
 
     def test_init_tracks_only_unmodified_managed_files(self):
         state = json.loads((self.project / STATE_PATH).read_text(encoding="utf-8"))
-        self.assertEqual(state["version"], "0.6.1")
+        self.assertEqual(state["version"], "0.6.2")
         self.assertIn("docs/dd/index.md", state["files"])
         self.assertIn(SKILLS[0], state["files"])
         self.assertNotIn("docs/dd/model.json", state["files"])
@@ -33,6 +33,8 @@ class UpgradeTests(unittest.TestCase):
         agents = (self.project / "AGENTS.md").read_text(encoding="utf-8")
         self.assertIn("korean-humanizer/instruction.md", agents)
         self.assertIn("Do not run prose rewriting on agent instructions", agents)
+        self.assertIn("agent-to-agent prompts", agents)
+        self.assertIn("natural Korean", agents)
 
     def test_dry_run_does_not_write_anything(self):
         file = self.project / SKILLS[0]
@@ -75,7 +77,7 @@ class UpgradeTests(unittest.TestCase):
         self.assertEqual(result["updated"], 3)
         self.assertEqual(result["conflicts"], 0)
         for path in SKILLS:
-            self.assertIn("하네스 버전 갱신", (self.project / path).read_text(encoding="utf-8"))
+            self.assertIn("Updating managed files", (self.project / path).read_text(encoding="utf-8"))
         self.assertTrue((self.project / STATE_PATH).is_file())
         self.assertEqual(update_project(self.project)["updated"], 0)
 

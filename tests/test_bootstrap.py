@@ -25,6 +25,10 @@ class BootstrapTests(unittest.TestCase):
         self.assertTrue((self.project / ".agents/skills/dd-business-discovery/SKILL.md").exists())
         self.assertTrue((self.project / ".claude/skills/dd-business-discovery/SKILL.md").exists())
         self.assertIn("korean-humanizer/instruction.md", (self.project / "AGENTS.md").read_text(encoding="utf-8"))
+        self.assertIn("handoffs", (self.project / "AGENTS.md").read_text(encoding="utf-8"))
+        skill = (self.project / ".agents/skills/dd-business-discovery/SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("Stage-by-stage collaboration", skill)
+        self.assertIn("Agent-to-agent materials: English", skill)
         self.assertEqual(verify(self.project), [])
 
     def test_idempotent_and_preserves_human_edits(self):

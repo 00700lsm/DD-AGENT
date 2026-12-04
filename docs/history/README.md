@@ -19,6 +19,7 @@
 
 ## 날짜별 기록
 
+- [2026-12-04 · 단계별 Skill 사용법 및 AI 간 영어 지침 규칙](2026-12-04-stage-skill-language-policy.md)
 - [2026-12-04 · README GitHub 화면 구성 및 가독성 개선](2026-12-04-readme-layout.md)
 - [2026-12-04 · README korean-humanizer 실제 윤문 반영](2026-12-04-readme-humanizer-applied.md)
 - [2026-12-04 · 사람이 읽는 문서에 korean-humanizer 윤문 규칙 적용](2026-12-04-human-facing-document-style-rule.md)
