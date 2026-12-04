@@ -15,6 +15,7 @@
 실행 제어는 단일 **Flow + FSM(설계)**, 업무와 요구사항 관계는 단일 `model.json` 정본에 저장합니다. 관계 그래프는 필요할 때 계산합니다. **FSM 실행 엔진은 아직 구현되지 않았습니다.**
 
 - [프로젝트 이름과 설계 변경 이력](docs/design-history.md)
+- [FSM · 지식 그래프 · 온톨로지 설계 결정 이력](docs/history/2026-12-04-fsm-knowledge-graph-ontology.md)
 - [BDD·SDD·DDD·TDD·EDD별 구현 현황](docs/dd-implementation-status.md)
 - [agentic-core에서 참고한 구조와 변경 근거](docs/design-history.md#5-agentic-core에서-참고한-점)
 
