@@ -19,6 +19,7 @@
 
 ## 날짜별 기록
 
+- [2026-12-04 · uvx 업데이트 한계와 향후 update 명령](2026-12-04-uvx-update-limitation.md)
 - [2026-12-04 · uvx 초기화 결과와 하네스 구현 범위 점검](2026-12-04-uvx-scaffold-review.md)
 - [2026-12-04 · AI 코딩 도구 범용성 및 호환성 점검](2026-12-04-ai-tool-compatibility-audit.md)
 - [2026-12-04 · FSM / 지식 그래프 / 온톨로지의 역할 분리](2026-12-04-fsm-knowledge-graph-ontology.md)
