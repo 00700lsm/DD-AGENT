@@ -1,22 +1,17 @@
 # DD 프로젝트 문서 인덱스
 
-처음 사용하는 사람은 **원하는 프로그램과 실제 업무를 설명하는 것만** 하면 됩니다.
-AI는 [업무 정의](00-business-context.md)부터 시작하며, 기능을 먼저 나열하지 않습니다.
+업무 설명과 요구사항 문서를 제공하면 AI Skill이 Business Context → BDD → SDD → DDD → Verification → EDD 순서로 안내합니다.
 
-| 계층 | ID | 문서 | 상위 근거 |
-|---|---|---|---|
-| 출처 | SRC-* | [출처 대장](source-index.md) | 요구사항 문서 |
-| 업무 | BUS-001, GOAL-001 | [업무 정의](00-business-context.md) | SRC-* |
-| BDD | SCN-* | [시나리오 및 Clarify](01-behavior.md) | BUS, GOAL, SRC |
-| SDD | REQ-* | [요구사항](02-requirements.md) | SCN, SRC |
-| DDD | DOM-* | [도메인](03-domain.md) | BUS, SCN, REQ |
-| 검증 | CHK-* | [검증 계획](04-verification.md) | SCN, REQ |
-| EDD | EVAL-* | [평가](05-evaluation.md) | GOAL, CHK |
+**데이터 정본은 [model.json](model.json) 하나입니다.** 문서의 표와 그림은 설명·검토용이며 레코드 관계를 중복 저장하는 별도의 정본이 아닙니다.
 
-## 연결 원칙
-SRC → BUS/GOAL → SCN → REQ → DOM/CHK → EVAL.
+| 단계 | 문서 | 레코드 ID |
+|---|---|---|
+| 출처 | [근거 대장](source-index.md) | SRC-* |
+| 업무 | [업무 정의](00-business-context.md) | BUS, GOAL, RULE |
+| 행위 | [BDD · Clarify](01-behavior.md) | SCN, Q |
+| 명세 | [SDD](02-requirements.md) | REQ |
+| 도메인 | [DDD](03-domain.md) | DOM |
+| 검증 | [BDD · TDD](04-verification.md) | CHK |
+| 평가 | [EDD](05-evaluation.md) | EVAL |
 
-- 각 문서의 ID와 관련 문서 링크를 유지하세요.
-- 시나리오를 변경하면 REQ, DOM, CHK의 영향 여부를 재검토하세요.
-- 의미를 추론했다면 INFERRED, 확인할 수 없다면 OPEN으로 기록하세요.
-- 규제, 비기능, 보안 등은 독립된 SRC에서 REQ로 직접 파생될 수 있습니다.
+모든 레코드의 `sources`와 `links`는 `model.json`에서 관리합니다. 관계 그래프는 `dd-agent graph`로 조회 시 계산하며 별도 그래프 파일을 유지하지 않습니다. `dd-agent check`는 구조 검사를 담당합니다. 검증 통과가 업무 의미의 정확성을 증명하지는 않습니다.

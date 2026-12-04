@@ -8,7 +8,7 @@ from pathlib import Path
 DOCUMENTS = (
     "index.md", "00-business-context.md", "01-behavior.md",
     "02-requirements.md", "03-domain.md", "04-verification.md",
-    "05-evaluation.md",
+    "05-evaluation.md", "model.json",
 )
 SKILLS = (
     ".agents/skills/dd-business-discovery/SKILL.md",
@@ -201,4 +201,10 @@ def verify(project):
     path = project / "docs/dd/source-index.md"
     if path.exists() and path.read_text(encoding="utf-8") != source_index(manifest):
         errors.append("근거 대장 불일치")
+    from .model import read_model, validate_model
+    if (project / "docs/dd/model.json").exists():
+        try:
+            errors.extend(validate_model(read_model(project), {s["id"] for s in manifest["sources"]}))
+        except (OSError, ValueError, TypeError, KeyError) as exc:
+            errors.append(f"model.json 해석 실패: {exc}")
     return errors

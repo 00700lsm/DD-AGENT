@@ -4,6 +4,7 @@ import sys
 from pathlib import Path
 
 from .bootstrap import initialize, verify, read_manifest
+from .model import derive_graph, read_model
 
 
 def _target(args):
@@ -36,6 +37,8 @@ def main(argv=None):
     check = sub.add_parser("check", help="근거 자료·문서 정합성 확인")
     check.add_argument("--project", type=Path, default=Path.cwd())
 
+    graph = sub.add_parser("graph", help="구조화 정본에서 관계 그래프를 메모리로 계산")
+    graph.add_argument("--project", type=Path, default=Path.cwd())
     args = parser.parse_args(argv)
     try:
         if args.command in (None, "init"):
@@ -50,6 +53,15 @@ def main(argv=None):
             print(f"근거 문서: {result['source_count']}건 / 생성된 파일: {len(result['created'])}개")
             print("다음 단계: AI에게 DD Business Discovery Skill로 업무 정의와 BDD를 작성해달라고 요청하세요.")
             print("앱 소스 코드는 자동 생성하지 않으며, 프로젝트 이름도 변경하지 않습니다.")
+            return 0
+        if args.command == "graph":
+            import json
+            errors = verify(args.project)
+            if errors:
+                for error in errors:
+                    print("FAIL: " + error, file=sys.stderr)
+                return 1
+            print(json.dumps(derive_graph(read_model(args.project)), ensure_ascii=False, indent=2))
             return 0
         if args.command == "status":
             manifest = read_manifest(args.project)

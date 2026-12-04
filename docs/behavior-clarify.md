@@ -1,19 +1,17 @@
 # Business Context & Behavior Clarify (Phase 1)
 
-## 사용자가 해야 할 일
-1. 요구사항 문서를 준비한다. 대상 프로젝트명은 자유롭게 정한다.
-2. `dd-agent init <프로젝트명> --requirements <파일>`로 새 프로젝트를 만들거나, 기존 프로젝트에서 `dd-agent init --here`를 실행한다.
-3. AI에게 `dd-business-discovery` Skill을 사용해 업무 정의 및 BDD 시나리오를 작성하도록 요청한다.
-4. AI의 추론을 검토하고 근거 없는 업무 결정만 답한다.
+프로젝트마다 자유로운 이름으로 `dd-agent init MyProject --requirements <파일>` 또는 기존 프로젝트에서 `dd-agent init --here`를 실행한다. 코딩 AI에게 DD Business Discovery Skill을 읽고 업무 맥락을 정의하도록 요청한다.
 
-## 문서 및 기계 표현
-- 원문 스냅샷과 해시: `.dd-agent/sources/`, `manifest.json`
-- 업무 정의: `docs/dd/00-business-context.md` (BUS/GOAL)
-- BDD: `docs/dd/01-behavior.md` (SCN, Q)
-- SDD: `docs/dd/02-requirements.md` (REQ)
-- DDD: `docs/dd/03-domain.md` (DOM)
-- 검증 및 평가: `docs/dd/04-verification.md`, `05-evaluation.md`
-- 근거 링크: SRC → BUS/GOAL → SCN → REQ → DOM/CHK → EVAL
+## 출처 → 행위 → 명세
+- 출처 정본: `.dd-agent/manifest.json` 및 `.dd-agent/sources/` (SRC ID)
+- 관계/상태 정본: `docs/dd/model.json` (BUS, GOAL, SCN, REQ, RULE, DOM, CHK, EVAL, Q)
+- 사람이 검토할 설명: `docs/dd/00-...05-...md`
+- 기계적 조회: `dd-agent check` (구조), `dd-agent graph` (메모리 계산)
 
-## 제한
-CLI는 문서 파일을 추출·등록하고 템플릿을 설치한다. 의미 분석·진정한 학습/파인튜닝·Behavior Graph 계산은 아직 자동 구현되지 않았다. AI 코딩 도구가 Skill을 읽어 문서를 작성하되 업무적 의미의 확정은 사용자가 한다.
+시나리오와 기능의 연결은 ID를 통해서만 관리하며, 문서마다 독립 그래프를 만들지 않는다. 사용자 시나리오의 모호성은 Clarify로 다루고 근거 없는 업무 판단은 자동 확정하지 않는다.
+
+## 실행 제어와 분리
+BDD는 무엇을 달성해야 하는지 정의한다. 개발 Flow/FSM은 어떻게 실행하는지 제어한다. 작업 간 순서가 생길 때만 DAG를 사용한다.
+
+## 현재 제약
+CLI는 정본의 구조와 출처를 검증할 뿐 자동 의미 판정·AI 분석·업무 전이 모델 추론·개발 실행은 하지 않는다.
