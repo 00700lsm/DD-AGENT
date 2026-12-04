@@ -1,157 +1,149 @@
 # DD-AGENT
 
-**Behavior-first AI coding harness — v0.6.1**
+**업무를 먼저 이해하는 AI 코딩 하네스** · v0.6.1
 
-사용자 업무의 목적과 행위를 출발점으로 요구사항을 만들고, 실행과 검증을 별도 제어하는 프로젝트용 하네스.
+요구사항을 보고 바로 기능부터 만들면 업무 규칙이나 예외 상황을 놓치기 쉽습니다. DD-AGENT는 AI가 **무엇을 만들지에 앞서 왜 필요한지, 누가 어떤 일을 하는지** 확인하도록 돕습니다.
 
-> BDD는 무엇을 만들지 정의하고, Flow는 어떻게 만들지 제어한다.
+기존 프로젝트에 업무 정의 문서와 AI Skill을 추가합니다. 업무 목적과 사용자 행동을 BDD 시나리오로 정리하고, 요구사항과 도메인 규칙, 검증 기준까지 연결하는 방식입니다.
 
-## 프로젝트 이름과 설계 의도
+지금은 **프로젝트 초기화와 문서·출처 관리, 구조 검사, 안전한 업데이트**를 지원합니다. AI가 개발 작업을 직접 실행하고 제어하는 기능은 아직 구현되지 않았습니다.
 
-**DD는 BDD·SDD·DDD·TDD·EDD 등 여러 Driven Development 관점을 참고했다는 의미**입니다. AGENT는 이를 코딩 AI와 자동화 하네스로 연결한다는 뜻이며, 각 DD마다 별도의 에이전트가 필요하다는 뜻은 아닙니다.
+## 시작하기
 
-기능 목록을 먼저 작성하기보다는 **업무의 목적과 사용자 행위를 BDD로 정의하고**, 이를 SDD·DDD·TDD·EDD까지 연결하는 것이 핵심입니다.
+`uv`가 설치되어 있다면 저장소를 복제할 필요 없이 실행할 수 있습니다. macOS, Linux, Windows에서 같은 명령을 사용합니다.
 
-실행 제어는 단일 **Flow + FSM(설계)**, 업무와 요구사항 관계는 단일 `model.json` 정본에 저장합니다. 관계 그래프는 필요할 때 계산합니다. **FSM 실행 엔진은 아직 구현되지 않았습니다.**
-
-- [프로젝트 이름과 설계 변경 이력](docs/design-history.md)
-- [날짜별 히스토리·기록 원칙](docs/history/README.md)
-- [AI 도구별 적용 범위 및 호환성 점검](docs/history/2026-12-04-ai-tool-compatibility-audit.md)
-- [FSM · 지식 그래프 · 온톨로지 설계 결정 이력](docs/history/2026-12-04-fsm-knowledge-graph-ontology.md)
-- [BDD·SDD·DDD·TDD·EDD별 구현 현황](docs/dd-implementation-status.md)
-- [agentic-core에서 참고한 구조와 변경 근거](docs/design-history.md#5-agentic-core에서-참고한-점)
-
-## 프로젝트에 적용하기
-
-DD-AGENT는 기존 또는 새 프로젝트 안에 업무·BDD 문서와 AI Skill을 추가합니다. 프로젝트 이름과 기술 스택은 그대로 유지됩니다.
-
-### A. uv로 바로 실행
+### 새 프로젝트 만들기
 
 ```bash
-# 새 프로젝트
 uvx --from git+https://github.com/00700lsm/DD-AGENT.git dd-agent init MyProject
+```
 
-# 기존 프로젝트
+### 기존 프로젝트에 적용하기
+
+```bash
 cd MyProject
 uvx --from git+https://github.com/00700lsm/DD-AGENT.git dd-agent init --here
+```
 
-# 요구사항도 함께 등록
+요구사항 파일도 함께 등록하려면 `--requirements`를 붙입니다.
+
+```bash
 uvx --from git+https://github.com/00700lsm/DD-AGENT.git dd-agent init AnotherProject --requirements ./requirements.md
 ```
 
-### B. GitHub Python 파일을 바로 실행
+프로젝트 이름과 기술 스택은 그대로 유지합니다. 이미 있는 파일도 임의로 덮어쓰지 않습니다.
 
-**Python 3.10 이상과 curl만 있으면 됩니다.** 별도 Python 패키지 설치나 저장소 클론은 필요 없습니다.
+**uv를 쓰지 않는 경우:** Python 3.10 이상과 `curl`이 있다면 GitHub의 실행 파일을 이용할 수 있습니다.
 
 ```bash
-# 새 프로젝트
 curl -fsSL https://raw.githubusercontent.com/00700lsm/DD-AGENT/main/run.py | python3 - init MyProject
-
-# 기존 프로젝트
-cd MyProject
-curl -fsSL https://raw.githubusercontent.com/00700lsm/DD-AGENT/main/run.py | python3 - init --here
-
-# 요구사항 파일도 함께
-curl -fsSL https://raw.githubusercontent.com/00700lsm/DD-AGENT/main/run.py | python3 - init AnotherProject --requirements ./requirements.md
 ```
 
-`run.py`는 GitHub에서 필요한 Python 코드·템플릿만 임시로 내려받아 CLI를 실행하고 정리합니다. 원격 코드 실행 전에는 [run.py 소스](run.py)를 확인하세요. 파일을 먼저 내려받아 검토하려면:
+원격 스크립트를 실행하기 전에는 [run.py](run.py)를 확인하세요. 다른 실행 방법과 Windows PowerShell 안내는 [프로젝트 적용 가이드](docs/installation.md)에 정리했습니다.
+
+## 초기화한 다음에는?
+
+생성된 문서만으로 업무 분석이 끝나는 것은 아닙니다. Cursor나 Claude Code 등 사용하는 AI 코딩 도구에서 프로젝트를 열고 다음과 같이 요청합니다.
+
+> DD Business Discovery Skill을 읽고 요구사항 문서를 분석해 줘. 업무 목적과 사용자 행동을 먼저 정리하고, BDD 시나리오와 확인이 필요한 질문을 작성해 줘.
+
+AI가 작성한 결과는 `docs/dd/`에 저장합니다. 현재 CLI는 AI 모델을 직접 호출하지 않으므로, **실제 업무 분석은 코딩 AI에 요청해야 합니다.**
+
+문서가 만들어졌다면 구조를 검사해 볼 수 있습니다.
 
 ```bash
-curl -fsSL -o dd-agent-run.py https://raw.githubusercontent.com/00700lsm/DD-AGENT/main/run.py
-python3 dd-agent-run.py init MyProject
+uvx --from git+https://github.com/00700lsm/DD-AGENT.git dd-agent check
+uvx --from git+https://github.com/00700lsm/DD-AGENT.git dd-agent graph
 ```
 
-자세한 내용은 [프로젝트 적용 가이드](docs/installation.md)를 참고하세요. PDF/DOCX는 별도 파서가 필요하며 기본 Python 실행은 MD/TXT/RST 문서용입니다.
+- `check`: 원문 해시, ID 중복, 끊어진 참조 등 **구조 오류**를 검사합니다.
+- `graph`: `model.json`에 연결된 레코드 관계를 JSON으로 보여줍니다. 그래프 DB는 필요하지 않습니다.
 
-초기화 후 AI 코딩 도구에 **“DD Business Discovery Skill을 읽고 업무 정의와 BDD 시나리오를 작성해줘”**라고 요청하세요. Phase 1에서는 CLI가 LLM을 직접 호출하지 않습니다.
+구조 검사를 통과해도 업무 의미나 요구사항의 정확성이 보장되지는 않습니다.
 
-### 기존 프로젝트의 하네스 갱신 (macOS · Linux · Windows)
+## DD-AGENT만 최신 버전으로 바꾸기
+
+GitHub 저장소가 바뀌어도 프로젝트에 추가된 Skill과 문서는 자동으로 갱신되지 않습니다. 이미 적용한 프로젝트에서는 `init` 대신 `update`를 사용합니다.
+
+먼저 변경할 파일을 확인합니다.
 
 ```bash
-cd MyProject
 uvx --refresh --from git+https://github.com/00700lsm/DD-AGENT.git dd-agent update --dry-run
+```
+
+확인 후 현재 폴더에 적용합니다.
+
+```bash
 uvx --refresh --from git+https://github.com/00700lsm/DD-AGENT.git dd-agent update --here
 ```
 
-- **갱신:** DD-AGENT 관리 Skill/기본 템플릿 중 설치 당시와 동일한 파일.
-- **보존:** 사용자 코드, `model.json`, 근거 원문 및 사람이 수정한 업무 문서/Skill. 충돌은 `CONFLICT`로 표시하고 건드리지 않음.
-- **관리 기록:** `docs/dd/.dd-agent-install.json` (프로젝트와 함께 버전 관리 가능). 기존 v0.5.1 설치물도 수정되지 않은 Skill은 안전하게 감지해 갱신.
-- **제약:** 충돌 자동 병합, 스키마 마이그레이션, 다중 파일 트랜잭션 롤백은 아직 없음.
-
-Windows에서도 PowerShell에 같은 `uvx` 명령을 입력하면 됩니다. `uv`가 없다면 `winget install --id=astral-sh.uv -e`로 설치하세요. 운영체제별 사용 예시는 [적용 가이드](docs/installation.md)를 참고하세요.
-
-## 아키텍처
-
-```mermaid
-flowchart TD
-    S["원문 문서 / SRC"] --> I["init: Skill + 템플릿"]
-    I --> B["Business Context + BDD Clarify"]
-    B --> M["model.json / ID·상태·관계 단일 정본"]
-    M --> D["docs/dd/*.md / 설명·검토"]
-    M --> G["dd-agent graph / 필요 시 관계 계산"]
-    M --> F["개발 Flow: Route → Implement → Verify → Record"]
-    F --> E["단일 FSM · 필요할 때만 작업 DAG"]
-    E --> A["구현·TDD / 향후 Worktree 병렬 처리"]
-    A --> R["Rebase + AI Reconciliation"]
-    R --> V["BDD·회귀 검증 / SHA 증거"]
-    M -. "사용자 의도" .-> V
-    V --> X["EDD / 평가·개선"]
-```
-
-### 하나의 정본, 필요한 그래프만 계산
-
-| 관심사 | 역할 |
+| 결과 | 의미 |
 |---|---|
-| `.dd-agent/manifest.json` 및 `sources/` | SRC 출처 스냅샷 |
-| `docs/dd/model.json` | BUS/GOAL/SCN/REQ/RULE/DOM/CHK/EVAL/Q 레코드·참조·상태의 정본 |
-| `docs/dd/*.md` | 사람이 읽고 검토하는 업무·시나리오·명세 설명 |
-| `dd-agent graph` | 레코드 관계를 메모리에서 계산한 JSON 출력; 그래프 DB/파일 불필요 |
-| Flow + FSM (계획) | 개발 절차 제어; 업무 상태 전이와 분리 |
-| 작업 DAG (계획) | 병렬 작업에 실제 선후 의존성이 있을 때만 사용 |
+| `UPDATE` | 설치 후 수정하지 않은 관리 파일을 갱신 |
+| `CURRENT` | 이미 최신 버전 |
+| `CONFLICT` | 사용자가 수정했거나 이전 내용을 확인할 수 없어 보존 |
+| `ABSENT` | 파일이 없으므로 자동 생성하지 않음 |
 
-예시 (`docs/dd/model.json`):
+프로젝트 소스 코드와 업무 문서, `model.json`, 등록한 원문은 보존합니다. 관리 파일의 설치 상태는 `docs/dd/.dd-agent-install.json`에 기록합니다. 충돌 자동 병합과 데이터 마이그레이션은 아직 지원하지 않습니다.
 
-```json
-{
-  "schema_version": 1,
-  "records": [
-    {
-      "id": "GOAL-001",
-      "title": "사업 등록 완료",
-      "status": "DRAFT",
-      "sources": [],
-      "links": [],
-      "data": {}
-    },
-    {
-      "id": "SCN-001",
-      "title": "담당자 미지정 사업 등록",
-      "status": "DRAFT",
-      "sources": [],
-      "links": [{"relation": "realizes", "target": "GOAL-001"}],
-      "data": {"given": "담당자가 미지정", "when": "등록", "then": "임시 사업 저장"}
-    }
-  ]
-}
+## 프로젝트에 추가되는 파일
+
+```text
+MyProject/
+├── AGENTS.md                         # 코딩 AI 작업 지침
+├── README.md
+├── .gitignore
+├── docs/dd/
+│   ├── index.md                      # 업무 문서 안내
+│   ├── source-index.md               # 요구사항 출처 목록
+│   ├── model.json                    # ID·상태·출처·관계의 정본
+│   ├── 00-business-context.md        # 업무 목적과 맥락
+│   ├── 01-behavior.md                # BDD 시나리오
+│   ├── 02-requirements.md            # 요구사항
+│   ├── 03-domain.md                  # 도메인 규칙
+│   ├── 04-verification.md            # 검증 기준
+│   ├── 05-evaluation.md              # 평가 항목
+│   └── .dd-agent-install.json        # 업데이트 기준 해시
+├── .agents/skills/dd-business-discovery/SKILL.md
+├── .claude/skills/dd-business-discovery/SKILL.md
+├── .cursor/skills/dd-business-discovery/SKILL.md
+└── .dd-agent/                         # 원문 스냅샷과 출처 정보
 ```
 
-```bash
-dd-agent check   # ID 중복·끊어진 참조·출처의 구조 검증
-dd-agent graph   # 관계 계산/출력 (영속화 없음)
-```
+위 구조는 기본값인 `--ai all` 기준입니다. `--ai cursor`, `--ai claude`, `--ai generic`을 지정하면 Skill 생성 위치가 달라집니다. 점(`.`)으로 시작하는 숨김 폴더는 `ls -la`로 확인할 수 있습니다.
 
-### 생성 문서
+## 설계 방향
 
-`docs/dd/model.json` · `index.md` · `source-index.md` · `00-business-context.md` · `01-behavior.md` · `02-requirements.md` · `03-domain.md` · `04-verification.md` · `05-evaluation.md` 및 코딩 AI용 Skill을 프로젝트 안에 설치합니다.
+DD는 BDD, SDD, DDD, TDD, EDD 등 여러 개발 관점을 함께 참고한다는 뜻입니다. 각각 독립된 에이전트를 만든다는 의미는 아닙니다.
 
-기존 파일은 재초기화해도 덮어쓰지 않습니다. **이전 v0.3.0의 Markdown을 model.json으로 자동 이관하지는 않으므로**, 기존 ID·출처를 확인하고 레코드로 이전해야 합니다.
+| 관점 | 맡는 역할 |
+|---|---|
+| **BDD** | 업무 목적, 사용자 행동, 정상·예외 시나리오 |
+| **SDD** | 시나리오에서 요구사항과 제약 도출 |
+| **DDD** | 도메인 경계, 책임, 불변조건 |
+| **TDD** | 요구사항에 맞는 테스트와 회귀 검증 |
+| **EDD** | 사용자 의도 보존과 하네스 효율 평가 |
 
-### 현재 구현 범위
+업무와 요구사항의 ID, 상태, 출처, 관계는 `docs/dd/model.json` 하나에서 관리합니다. Markdown 문서는 사람이 읽고 검토하는 용도이며, 관계 그래프는 필요할 때 계산합니다.
 
-- 구현: 프로젝트 초기화, Skill·문서 템플릿, 출처·해시 보존, model.json 구조검사, 관계 조회.
-- 미구현: 자동 업무 의미 추론, 문서 간 의미 충돌 판정, Flow/FSM 실행, 작업 DAG, 병렬 Rebase 및 EDD 자동 측정.
+개발 실행은 향후 `Route → Implement → Verify → Record` 흐름과 단일 FSM으로 제어할 계획입니다. 작업 사이에 의존성이 생길 때만 DAG를 사용합니다. 이 **실행 제어 기능은 아직 설계 단계**입니다.
 
-구조 검사는 비즈니스 요구사항의 정확성이나 완전성을 보장하지 않습니다.
+## 현재 지원 범위
 
-[상세 설계](docs/architecture.md) · [적용 가이드](docs/installation.md) · [로드맵](docs/roadmap.md) · [커밋 버전 정책](docs/versioning.md) · [Changelog](CHANGELOG.md)
+| 구분 | 상태 |
+|---|---|
+| 새 프로젝트 생성·기존 프로젝트 적용 | 지원 |
+| Skill·문서 생성, 원문 등록·해시 확인 | 지원 |
+| `model.json` 구조 검사와 관계 조회 | 지원 |
+| 기존 관리 파일 안전 업데이트 | 지원 |
+| AI의 자동 업무 의미 분석·Clarify 승인/재개 | 미구현 |
+| 개발 Flow/FSM, DAG, Worktree 병렬 실행 | 미구현 |
+| 의미 충돌 판정과 EDD 자동 평가 | 미구현 |
+
+Skill 구조는 Cursor, Claude Code, Codex, Gemini CLI 사용을 고려했습니다. 다만 각 도구에서 업무 분석이 끝까지 제대로 수행되는지는 아직 검증하지 않았습니다. ChatGPT 웹에서는 로컬 Skill을 자동으로 읽지 않습니다.
+
+입력 문서는 MD, TXT, RST를 기본 지원합니다. PDF, DOCX를 읽으려면 별도 라이브러리가 필요합니다. 이전 버전에서 만든 Markdown을 `model.json`으로 자동 변환하는 기능도 아직 없습니다.
+
+---
+
+[프로젝트 적용 가이드](docs/installation.md) · [아키텍처](docs/architecture.md) · [구현 현황](docs/dd-implementation-status.md) · [로드맵](docs/roadmap.md) · [설계 결정 히스토리](docs/design-history.md) · [변경 내역](CHANGELOG.md)
