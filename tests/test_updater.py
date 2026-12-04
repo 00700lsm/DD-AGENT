@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from ddagent.bootstrap import PACKAGE_TEMPLATES, SKILLS, initialize
+from ddagent.bootstrap import PACKAGE_TEMPLATES, SKILLS, SKILL_FILES, initialize
 from ddagent.cli import main
 from ddagent.updater import STATE_PATH, update_project
 
@@ -22,7 +22,7 @@ class UpgradeTests(unittest.TestCase):
 
     def test_init_tracks_only_unmodified_managed_files(self):
         state = json.loads((self.project / STATE_PATH).read_text(encoding="utf-8"))
-        self.assertEqual(state["version"], "0.7.1")
+        self.assertEqual(state["version"], "0.8.0")
         self.assertIn("docs/dd/index.md", state["files"])
         self.assertIn(SKILLS[0], state["files"])
         self.assertNotIn("docs/dd/model.json", state["files"])
@@ -130,8 +130,8 @@ class UpgradeTests(unittest.TestCase):
             (self.project / fresh).unlink()
             state["files"].pop(fresh, None)
             state["files"][previous] = hashlib.sha256(old_skill.encode("utf-8")).hexdigest()
-            for stage in ("start", "bdd", "sdd", "ddd", "verify", "edd"):
-                ref = (self.project / fresh).parent / "references" / (stage + ".md")
+            for child in SKILL_FILES:
+                ref = (self.project / fresh).parent / child
                 ref.unlink()
                 state["files"].pop(ref.relative_to(self.project).as_posix(), None)
         (self.project / STATE_PATH).write_text(json.dumps(state), encoding="utf-8")
@@ -145,8 +145,8 @@ class UpgradeTests(unittest.TestCase):
         for fresh in SKILLS:
             self.assertTrue((self.project / fresh).exists())
             self.assertFalse((self.project / fresh.replace("/dd/SKILL.md", "/dd-business-discovery/SKILL.md")).exists())
-            for stage in ("start", "bdd", "sdd", "ddd", "verify", "edd"):
-                ref = (self.project / fresh).parent / "references" / (stage + ".md")
+            for child in SKILL_FILES:
+                ref = (self.project / fresh).parent / child
                 self.assertTrue(ref.is_file())
         self.assertEqual(model_path.read_bytes(), model_before)
         self.assertEqual(update_project(self.project)["updated"], 0)
@@ -168,22 +168,29 @@ class UpgradeTests(unittest.TestCase):
         self.assertEqual(old_file.read_text(encoding="utf-8"), "USER-EDITED-SKILL")
         self.assertFalse((self.project / fresh).exists())
 
-    def test_add_next_reference_to_existing_unmodified_project(self):
+    def test_upgrade_adds_flow_and_preserves_old_user_notes(self):
         state_path = self.project / STATE_PATH
         state = json.loads(state_path.read_text(encoding="utf-8"))
-        state["version"] = "0.7.0"
-        for skill in SKILLS:
-            next_path = (self.project / skill).parent / "references" / "next.md"
-            next_path.unlink()
-            state["files"].pop(next_path.relative_to(self.project).as_posix(), None)
+        state["version"] = "0.7.1"
+        for name in SKILLS:
+            directory = (self.project / name).parent
+            for child in ("flow/route.md", "flow/implement.md", "flow/verify.md", "flow/record.md", "references/tdd.md"):
+                path = directory / child
+                path.unlink()
+                state["files"].pop(path.relative_to(self.project).as_posix(), None)
+        old = (self.project / SKILLS[0]).parent / "references/next.md"
+        old.write_text("user notes", encoding="utf-8")
         state_path.write_text(json.dumps(state), encoding="utf-8")
+        before = state_path.read_bytes()
         preview = update_project(self.project, dry_run=True)
-        self.assertTrue(any(x.action == "INSTALL" and x.path.endswith("/next.md") for x in preview["items"]))
-        self.assertFalse((self.project / SKILLS[0]).parent.joinpath("references/next.md").exists())
-        applied = update_project(self.project)
-        self.assertEqual(applied["conflicts"], 0)
-        for skill in SKILLS:
-            self.assertTrue(((self.project / skill).parent / "references/next.md").is_file())
+        self.assertTrue(any(x.action == "INSTALL" and x.path.endswith("/flow/route.md") for x in preview["items"]))
+        self.assertEqual(state_path.read_bytes(), before)
+        self.assertFalse((self.project / SKILLS[0]).parent.joinpath("flow/route.md").exists())
+        self.assertEqual(update_project(self.project)["conflicts"], 0)
+        self.assertEqual(old.read_text(encoding="utf-8"), "user notes")
+        for name in SKILLS:
+            for child in SKILL_FILES:
+                self.assertTrue(((self.project / name).parent / child).is_file())
         self.assertEqual(update_project(self.project)["updated"], 0)
 
     def test_symlink_target_never_followed(self):

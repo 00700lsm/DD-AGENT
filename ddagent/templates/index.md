@@ -1,10 +1,6 @@
 # DD 프로젝트 문서 인덱스
 
-명령을 매번 입력할 필요는 없습니다. AI가 프로젝트 업무 요청에 맞춰 단계별 Skill을 선택하도록 안내합니다. 막히면 `/dd next`(Codex: `$dd next`)로 다음 단계를 물을 수 있습니다. 처음 시작은 `/dd start`이며, 기존 맥락이 없으면 업무 목표부터 질문합니다.
-
-호출 예: Claude Code·Cursor에서 `/dd start`, `/dd bdd`; Codex에서는 `$dd start`, `$dd bdd`. Gemini CLI는 `/skills list`로 확인 후 `dd` Skill과 단계를 요청합니다. Skill은 공통 `SKILL.md`와 7개 `references/*.md` (6단계 + next) 지침을 사용합니다.
-
-업무 설명과 요구사항 문서를 제공하면 AI Skill이 Business Context → BDD → SDD → DDD → Verification → EDD 순서로 안내합니다.
+코딩 AI에서 `/dd start`(Codex: `$dd start`)로 시작하거나 개발 작업을 요청하세요. AI는 Route → Implement → Verify → Record를 안내하며 BDD·SDD·DDD·TDD·EDD는 내부 규칙으로 적용합니다. 방향을 모르면 다음 작업을 자연어로 물어보세요. 업무 목표가 없다면 먼저 질문합니다.
 
 **데이터 정본은 [model.json](model.json) 하나입니다.** 문서의 표와 그림은 설명·검토용이며 레코드 관계를 중복 저장하는 별도의 정본이 아닙니다.
 

@@ -28,7 +28,11 @@ Business Context와 BDD는 사용자 목적·업무 시나리오를 정의한다
 
 현재 graph 명령은 전체 관계를 계산하는 최소 구현이다. 변경 영향 전파 및 업무 상태 추론은 아직 구현되지 않았다.
 
-## 실행은 그래프가 아니라 Flow/FSM으로 관리 (향후)
+## 단일 Skill 개발 흐름
+
+현재 `/dd start`에서 Route → Implement → Verify → Record를 안내한다. BDD·SDD·DDD·TDD·EDD는 내부 규칙이다. 상태 확인은 Route에서 읽기 전용으로 처리하고, Verify는 실제 가능한 검사를 실행하도록 안내하며 Record는 증거와 EDD를 기록한다. 관리 CLI는 별개다.
+
+## 코드 기반 Flow/FSM (향후)
 
 고정 실행 흐름: `Route → Implement → Verify → Record`.
 

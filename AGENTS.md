@@ -20,11 +20,10 @@
 ## Development conventions
 
 - Start from business objectives and observable user behaviors. Derive features from BDD scenarios rather than inventing a feature list first.
-- The **only currently shipped project Skill** is `ddagent/templates/SKILL.md + ddagent/templates/references/*.md`, installed as `dd`. It guides Start (Business Context) → BDD → SDD → DDD → Verify → EDD and provides a read-only `next` navigator. Prefer **implicit Skill selection** for relevant project work and continue unblocked stages, but pause on missing goals, material decisions, or explicit one-stage requests. This is still agent-guided, not a code-enforced state machine. Do not claim that separate stage Skills, slash commands, semantic evaluation, or an automated execution FSM exist.
-- Without source documents or a clear goal, ask one direct business-purpose question; do not create invented requirements. Source files are optional. `next` recommends a stage without writes; `dd-agent check` remains structural verification, and EDD evaluates outcomes.
+- The sole advertised Skill entry point is `/dd start` (Codex: `$dd start`). Use Route → Implement → Verify → Record in `ddagent/templates/flow/` and internal BDD/SDD/DDD/TDD/EDD references. Prefer implicit selection and continue within scope. Ask for missing goals, keep read-only guidance read-only, run actual authorized checks and record evidence. The separate `dd-agent` management CLI is not a Skill command; document it separately.
 - Use `docs/dd/model.json` as the single machine-readable source of truth for IDs, links, statuses, and evidence references. Human-facing Markdown is for description and review, not a second structured registry.
 - Compute relationships through `dd-agent graph`. Do not add a persistent graph database or ontology engine without a demonstrated need.
-- Proposed execution architecture: `Route → Implement → Verify → Record` with one task FSM, and a DAG only for genuine task dependencies. This runtime is **not yet implemented**.
+- Future code-enforced execution architecture: `Route → Implement → Verify → Record` with one task FSM, and a DAG only for genuine task dependencies. This runtime is **not yet implemented**.
 - Register evidence using `SRC-*`; preserve ambiguous business rules as `OPEN` until confirmed. `dd-agent check` verifies structural integrity, not business meaning.
 - If parallel development is introduced later, resolve semantic conflicts explicitly and gate merges on current commit SHA and independent verification.
 - Preserve user-owned files and confidential project content. Maintain backward-compatible updates where possible and keep source `SKILL.md` synchronized with generated host copies.

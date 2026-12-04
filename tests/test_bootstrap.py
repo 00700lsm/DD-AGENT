@@ -2,7 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from ddagent.bootstrap import initialize, read_manifest, verify
+from ddagent.bootstrap import initialize, read_manifest, verify, SKILL_FILES
 from ddagent.cli import main
 
 
@@ -27,36 +27,24 @@ class BootstrapTests(unittest.TestCase):
         self.assertIn("korean-humanizer/instruction.md", (self.project / "AGENTS.md").read_text(encoding="utf-8"))
         self.assertIn("handoffs", (self.project / "AGENTS.md").read_text(encoding="utf-8"))
         skill = (self.project / ".agents/skills/dd/SKILL.md").read_text(encoding="utf-8")
-        self.assertIn("## Stage routing", skill)
-        self.assertIn("references/start.md", skill)
-        self.assertIn("references/next.md", skill)
-        self.assertIn("Automatic routing (best effort)", skill)
-        self.assertIn("requirements file is **optional**", skill)
-        next_doc = (self.project / ".agents/skills/dd/references/next.md").read_text(encoding="utf-8")
-        self.assertIn("No writes", next_doc)
-        start_doc = (self.project / ".agents/skills/dd/references/start.md").read_text(encoding="utf-8")
-        self.assertIn("No requirement document and no project direction?", start_doc)
-        self.assertIn("A requirements file is optional", (self.project / "AGENTS.md").read_text(encoding="utf-8"))
+        self.assertIn("argument-hint: \"[start]\"", skill)
+        self.assertIn("A requirements file is **optional**", skill)
         self.assertIn("Write agent-to-agent instructions", skill)
-        self.assertTrue((self.project / ".agents/skills/dd/references/verify.md").is_file())
-        self.assertTrue((self.project / ".cursor/skills/dd/references/edd.md").is_file())
         self.assertEqual(verify(self.project), [])
 
-    def test_skill_router_uses_one_entrypoint_and_stage_references(self):
+    def test_single_entry_flow(self):
         initialize(self.project, [])
-        import re
-        skill = (self.project / ".agents/skills/dd/SKILL.md").read_text(encoding="utf-8")
-        self.assertRegex(skill, r"(?m)^name: dd$")
-        self.assertIn("argument-hint:", skill)
-        self.assertNotIn("/dd business", skill)
+        root = self.project / ".agents/skills/dd"
+        skill = (root / "SKILL.md").read_text(encoding="utf-8")
         self.assertIn("/dd start", skill)
-        for stage in ("start", "next", "bdd", "sdd", "ddd", "verify", "edd"):
-            for host in (".agents", ".claude", ".cursor"):
-                self.assertTrue((self.project / host / "skills" / "dd" / "references" / (stage + ".md")).is_file())
-        verify_text = (self.project / ".agents/skills/dd/references/verify.md").read_text(encoding="utf-8")
-        edd_text = (self.project / ".agents/skills/dd/references/edd.md").read_text(encoding="utf-8")
-        self.assertIn("Does the implementation satisfy", verify_text)
-        self.assertIn("development approach", edd_text)
+        self.assertNotIn("/dd bdd", skill)
+        for host in (".agents", ".claude", ".cursor"):
+            for child in SKILL_FILES:
+                self.assertTrue((self.project / host / "skills/dd" / child).is_file(), child)
+        self.assertFalse((root / "references/next.md").exists())
+        self.assertIn("What business problem", (root / "flow/route.md").read_text(encoding="utf-8"))
+        self.assertIn("dd-agent check", (root / "flow/verify.md").read_text(encoding="utf-8"))
+        self.assertIn("NOT_MEASURED", (root / "flow/record.md").read_text(encoding="utf-8"))
 
     def test_idempotent_and_preserves_human_edits(self):
         req = self.project / "requirements.txt"

@@ -41,6 +41,7 @@ class GitHubRunnerTests(unittest.TestCase):
             self.assertEqual(test.returncode, 0, test.stdout + test.stderr)
             self.assertTrue((project / "docs/dd/model.json").is_file())
             self.assertTrue((project / ".cursor/skills/dd/SKILL.md").is_file())
+            self.assertTrue((project / ".cursor/skills/dd/flow/verify.md").is_file())
             self.assertFalse((project / "ddagent").exists())
 
     def test_malicious_zip_path_is_rejected(self):

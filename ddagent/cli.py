@@ -60,7 +60,7 @@ def main(argv=None):
             print(f"DD-AGENT 적용 완료: {project.resolve()}")
             print(f"프로젝트: {project.resolve().name} ({'새 프로젝트' if is_new else '기존 폴더'})")
             print(f"근거 문서: {result['source_count']}건 / 생성된 파일: {len(result['created'])}개")
-            print("다음 단계: AI에게 DD Business Discovery Skill로 업무 정의와 BDD를 작성해달라고 요청하세요.")
+            print("다음 단계: 코딩 AI에서 /dd start (Codex: $dd start)를 입력하거나 개발 요청을 전달하세요.")
             print("앱 소스 코드는 자동 생성하지 않으며, 프로젝트 이름도 변경하지 않습니다.")
             return 0
         if args.command == "update":

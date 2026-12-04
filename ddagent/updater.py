@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from . import __version__
-from .bootstrap import AGENT_SECTION, DOCUMENTS, PACKAGE_TEMPLATES, SKILLS, LEGACY_SKILLS, STAGES, _write
+from .bootstrap import AGENT_SECTION, DOCUMENTS, PACKAGE_TEMPLATES, SKILLS, LEGACY_SKILLS, SKILL_FILES, _write
 
 STATE_PATH = Path("docs/dd/.dd-agent-install.json")
 MANAGED_DOCS = tuple(name for name in DOCUMENTS if name != "model.json")
@@ -33,9 +33,9 @@ def _managed_templates() -> dict[str, str]:
     for name in SKILLS:
         documents[name] = skill
         skill_directory = Path(name).parent.as_posix()
-        for stage in STAGES:
-            relative = f"{skill_directory}/references/{stage}.md"
-            documents[relative] = PACKAGE_TEMPLATES.joinpath("references", stage + ".md").read_text(encoding="utf-8")
+        for child in SKILL_FILES:
+            relative = f"{skill_directory}/{child}"
+            documents[relative] = PACKAGE_TEMPLATES.joinpath(*child.split("/")).read_text(encoding="utf-8")
     return documents
 
 
@@ -179,12 +179,13 @@ def update_project(project: Path, *, dry_run: bool = False) -> dict:
         # deliberately removed files after this release has been installed.
         parent_skill = next((
             name for name in SKILLS
-            if relative.startswith(Path(name).parent.as_posix() + "/references/")
+            if relative in {f"{Path(name).parent.as_posix()}/{child}" for child in SKILL_FILES}
         ), None)
-        if parent_skill is not None and state.get("version") != __version__:
+        if parent_skill is not None and relative not in state["files"]:
             skill_target = project / parent_skill
             _assert_safe(project, skill_target)
-            if parent_skill in writes or skill_target.is_file():
+            if parent_skill in writes or (skill_target.is_file() and
+                    _digest(skill_target.read_text(encoding="utf-8")) == _digest(managed[parent_skill])):
                 items.append(UpdateItem(relative, "INSTALL", "새 단계별 참조 지침"))
                 writes[relative] = desired
                 state["files"][relative] = wanted

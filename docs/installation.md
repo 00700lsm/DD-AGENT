@@ -1,6 +1,16 @@
-# 프로젝트 적용 가이드
+# DD-AGENT 관리 CLI 가이드
 
 DD-AGENT는 프로젝트 이름이나 구현 스택을 변경하지 않고 **업무·BDD 문서와 AI Skill을 적용**합니다. 설치 절차 대신 아래 두 실행 방식을 사용합니다.
+
+이 문서는 터미널에서 쓰는 관리 CLI의 사용법입니다. AI 채팅창의 `/dd start`와 구분합니다.
+
+| 명령 | 역할 |
+|---|---|
+| `init` | 프로젝트 초기화 |
+| `update` | 관리 파일 갱신 |
+| `status` | 근거 문서 상태 확인 |
+| `check` | 출처 및 모델 구조 검사 |
+| `graph` | 관계 조회 |
 
 ## 1. uvx로 실행
 
@@ -34,7 +44,9 @@ uvx --refresh --from git+https://github.com/00700lsm/DD-AGENT.git dd-agent updat
 - `UPDATE`: 설치한 원본과 같은 상태라 안전하게 최신 파일로 교체.
 - `CURRENT`: 이미 최신.
 - `CONFLICT`: 설치 기록과 다르게 수정됐거나 기존 설치 이력을 증명할 수 없어 보존. 종료 코드 1.
-- `ABSENT`: 설치된 적 없거나 삭제됨. 사용자의 의도를 존중해 자동 생성하지 않음.
+- `INSTALL`: 새 관리 지침 추가.
+- `MIGRATE`: 검증된 기존 Skill 경로 이전.
+- `ABSENT`: 이미 관리하던 파일을 삭제했거나 설치 대상이 아님.
 - `model.json`과 `.dd-agent/sources/`, 원문, 사용자 코드, 기존 README는 절대 업그레이드 대상에 넣지 않음.
 - 기존 v0.5.1 프로젝트는 설치 기록이 없어도 **내용이 변경되지 않은 v0.5.1 Skill**을 식별해 갱신합니다. 수정된 Skill/업무 문서는 자동 교체하지 않습니다.
 - 다중 파일 전체 롤백, 임의 버전 템플릿 마이그레이션과 의미적 충돌 병합은 아직 지원하지 않습니다.
@@ -84,6 +96,18 @@ python3 dd-agent-run.py init CustomerPortal
 
 원격 실행은 해당 계정 권한으로 코드가 실행되는 방식입니다. 신뢰할 수 있는 저장소인지 확인하고 사용하세요. 버전 재현성이 중요한 환경에서는 변경되는 main보다 검증된 커밋을 지정해야 합니다.
 
+## 5. 상태·구조 검사·관계 조회
+
+프로젝트 루트에서 실행합니다.
+
+```bash
+uvx --from git+https://github.com/00700lsm/DD-AGENT.git dd-agent status
+uvx --from git+https://github.com/00700lsm/DD-AGENT.git dd-agent check
+uvx --from git+https://github.com/00700lsm/DD-AGENT.git dd-agent graph
+```
+
+`check`는 구조 검사이며 업무 의미나 애플리케이션 테스트의 통과를 보장하지 않습니다.
+
 ## 생성되는 파일
 
 ```text
@@ -112,4 +136,4 @@ CustomerPortal/
 ## 주의
 
 - 요구사항 MD/TXT/RST는 기본 지원합니다. PDF/DOCX 처리는 별도 `pypdf` 및 `python-docx` 의존성이 필요하며 원격 실행기는 이를 자동 설치하지 않습니다.
-- AI 업무 해석은 코딩 AI의 Skill에 의해 수행됩니다. CLI는 파일 생성·출처 및 구조 검증만 담당하며 모델 학습이나 실행 Flow는 아직 구현되지 않았습니다.
+- AI 업무 해석은 코딩 AI의 Skill에 의해 수행됩니다. CLI는 초기화·갱신·출처 및 구조 검사를 담당합니다. 개발 Flow는 AI Skill 지침이며 코드 기반 실행기는 아직 없습니다.
