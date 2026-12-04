@@ -30,7 +30,8 @@ PACKAGE_TEMPLATES = files("ddagent").joinpath("templates")
 def _write(path, data):
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_name(path.name + ".tmp")
-    temporary.write_text(data, encoding="utf-8")
+    with temporary.open("w", encoding="utf-8", newline="\n") as stream:
+        stream.write(data)
     os.replace(temporary, path)
 
 

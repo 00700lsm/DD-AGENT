@@ -34,3 +34,7 @@
 - 실제 사용처의 Cursor/Claude/Gemini/Codex 동작은 후속 별도 검증
 
 현재 미해결: 운영체제별 실제 AI 도구 Skill 활성화, 자동 병합/롤백, 임의 릴리스간 누적 마이그레이션.
+
+## Windows CI 검증 중 발견된 결함 및 수정
+
+최초 Windows/Python 3.12 CI에서 28개 중 10개 테스트가 실패했다. Windows 기본 텍스트 쓰기 시 줄바꿈이 CRLF로 변환되어 출처 SHA-256이 달라졌고, 비 UTF-8 기본 콘솔에서 한국어 메시지 출력이 `UnicodeEncodeError`를 발생시켰다. 따라서 `_write`에서 `newline="\n"`을 명시하고 CLI 스트림 출력의 인코딩 오류를 `backslashreplace`로 처리했다. 이 수정 이후의 CI 검증 결과를 최종 판단 기준으로 삼는다.

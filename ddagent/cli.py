@@ -19,6 +19,10 @@ def _target(args):
 
 
 def main(argv=None):
+    # Avoid UnicodeEncodeError on Windows consoles using a legacy code page.
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(errors="backslashreplace")
     parser = argparse.ArgumentParser(
         prog="dd-agent",
         description="새 프로젝트를 생성하거나 기존 프로젝트에 DD Skill과 업무·BDD 문서를 적용",
