@@ -108,4 +108,7 @@ agentic-core가 주로 **개발자의 행위를 제어하는 Flow**를 다룬다
 
 ## 8. 관련 결정 이력
 
+- [히스토리 운영 원칙 및 전체 색인](history/README.md)
+- [2026-12-04 · 모든 DD-AGENT 논의 기록 정책과 개발 우선순위](history/2026-12-04-history-policy-and-next-steps.md)
+
 - [2026-12-04 · FSM, 지식 그래프, 온톨로지의 역할 분리](history/2026-12-04-fsm-knowledge-graph-ontology.md) — 데이터 정본/의미 모델/개발 실행의 경계와 미구현 후속 검증 항목.
