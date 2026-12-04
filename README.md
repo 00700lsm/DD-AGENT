@@ -6,7 +6,7 @@
 <p>업무 목적부터 BDD 시나리오, 요구사항, 검증 기준까지 연결합니다.</p>
 
 <p>
-<img alt="version 0.6.2" src="https://img.shields.io/badge/version-0.6.2-2563eb">
+<img alt="version 0.6.2" src="https://img.shields.io/badge/version-0.7.0-2563eb">
 <img alt="Python 3.10+" src="https://img.shields.io/badge/Python-3.10%2B-3776ab?logo=python&amp;logoColor=white">
 <img alt="macOS Linux Windows" src="https://img.shields.io/badge/macOS%20%7C%20Linux%20%7C%20Windows-supported-64748b">
 </p>
@@ -55,136 +55,36 @@ uvx --from git+https://github.com/00700lsm/DD-AGENT.git dd-agent init --here --r
 <a id="workflow"></a>
 ## 🧩 2. Skill을 단계별로 사용하세요
 
-**단계별로 AI 채팅창에서 Skill을 호출하세요.** `uvx`는 초기화·검사·갱신에만 필요합니다. Claude Code/Cursor는 `/`, Codex는 `<div align="center">
-
-<h1>🧭 DD-AGENT</h1>
-
-<p><strong>코드보다 업무를 먼저 이해하는 AI 코딩 하네스</strong></p>
-<p>업무 목적부터 BDD 시나리오, 요구사항, 검증 기준까지 연결합니다.</p>
-
-<p>
-<img alt="version 0.6.2" src="https://img.shields.io/badge/version-0.6.2-2563eb">
-<img alt="Python 3.10+" src="https://img.shields.io/badge/Python-3.10%2B-3776ab?logo=python&amp;logoColor=white">
-<img alt="macOS Linux Windows" src="https://img.shields.io/badge/macOS%20%7C%20Linux%20%7C%20Windows-supported-64748b">
-</p>
-
-<p>
-<a href="#quickstart">시작하기</a> ·
-<a href="#workflow">단계별 사용법</a> ·
-<a href="#architecture">전체 설계</a> ·
-<a href="#update">업데이트</a> ·
-<a href="#status">구현 현황</a>
-</p>
-
-</div>
-
----
-
-DD-AGENT는 AI가 요구사항을 읽자마자 코드를 작성하지 않고, **사용자 목적과 실제 업무 흐름을 먼저 확인**하도록 돕는 도구입니다.
-
-> [!IMPORTANT]
-> **현재 제공하는 것은 프로젝트 초기화 + 하나의 `dd` Skill + 문서/모델 검증 도구입니다.**
-> Spec Kit처럼 단계별 전용 슬래시 명령을 실행하거나, 개발 전체를 자동으로 제어하는 기능은 **아직 없습니다.**
-
-<a id="quickstart"></a>
-## 🚀 1. 처음 한 번만 설정하세요
-
-`uvx`는 **프로젝트에 DD-AGENT를 적용할 때** 사용합니다. 문서 작성 단계마다 실행할 필요는 없습니다.
-
-**새 프로젝트**
-
-```bash
-uvx --from git+https://github.com/00700lsm/DD-AGENT.git dd-agent init MyProject --requirements ./requirements.md
-cd MyProject
-```
-
-**기존 프로젝트**
-
-```bash
-cd MyProject
-uvx --from git+https://github.com/00700lsm/DD-AGENT.git dd-agent init --here --requirements ./requirements.md
-```
-
-요구사항 문서가 아직 없다면 `--requirements`를 빼도 됩니다. 기존 애플리케이션 코드나 사람이 수정한 문서는 덮어쓰지 않습니다.
-
-이제 Cursor, Claude Code, Codex, Gemini CLI 같은 코딩 AI에서 **프로젝트를 열고 Skill을 호출**하면 됩니다. 이후 단계별 작업에는 `uvx`가 필요하지 않습니다.
-
-<a id="workflow"></a>
-로 시작합니다.
+**프로젝트 초기화 뒤에는 AI 채팅창에서 Skill을 호출**합니다. `uvx`는 초기화·검사·갱신에만 필요합니다.
 
 | 단계 | Claude Code · Cursor | Codex | 결과 |
 | :--- | :--- | :--- | :--- |
-| 업무 맥락 | `/dd start` | `$dd start` | `00-business-context.md` |
-| 행동 시나리오 | `/dd bdd` | `$dd bdd` | `01-behavior.md` |
-| 요구사항 | `/dd sdd` | `$dd sdd` | `02-requirements.md` |
-| 도메인 | `/dd ddd` | `$dd ddd` | `03-domain.md` |
-| 검증 기준 | `/dd verify` | `$dd verify` | `04-verification.md` |
-| 성과 평가 | `/dd edd` | `$dd edd` | `05-evaluation.md` |
+| ① 업무 맥락 파악 | `/dd start` | `$dd start` | `00-business-context.md` |
+| ② 행동 시나리오 | `/dd bdd` | `$dd bdd` | `01-behavior.md` |
+| ③ 요구사항 | `/dd sdd` | `$dd sdd` | `02-requirements.md` |
+| ④ 도메인 | `/dd ddd` | `$dd ddd` | `03-domain.md` |
+| ⑤ 검증 기준 | `/dd verify` | `$dd verify` | `04-verification.md` |
+| ⑥ 평가 기준 | `/dd edd` | `$dd edd` | `05-evaluation.md` |
 
-Gemini CLI는 `/skills list`로 Skill을 확인한 후 `Use the dd skill for the start stage`처럼 요청합니다. 단계마다 결과를 검토한 다음 진행하세요.
+Cursor는 채팅창의 `/` 메뉴에서 Skill을 선택합니다. Gemini CLI는 `/skills list`로 Skill을 확인한 뒤 `Use the dd skill for the start stage`처럼 요청합니다.
 
-> **Verify와 EDD의 차이:** `verify`는 *시나리오와 요구사항을 만족하는지 확인할 검증 기준*을 정의합니다. `edd`는 *업무 목표 달성도, 회귀 품질, 개발 시간·비용·재작업률* 등을 평가할 기준을 정의합니다. **현재 둘 다 실행 결과를 자동 수집하지 않습니다.**
+**Verify와 EDD는 평가 대상이 다릅니다.** Verify는 `SCN-*`·`REQ-*`의 충족 여부를 확인하기 위한 `CHK-*` 검증 기준을 작성합니다. EDD는 업무 목표 달성도, 재작업률, 검증 비용 등 `EVAL-*` 평가 기준을 정리합니다. 두 단계 모두 테스트나 측정 데이터를 자동 생성하지 않습니다.
 
-### 지침은 필요한 단계만 읽습니다
+### 필요한 단계의 지침만 읽기
 
 ```text
 .agents/skills/dd/
-├── SKILL.md            # 공통 규칙과 단계 선택
+├── SKILL.md            # 공통 규칙·단계 선택
 └── references/
-    ├── start.md        # 업무 목적·규칙
-    ├── bdd.md          # 행동 시나리오
+    ├── start.md        # 목적과 업무 맥락
+    ├── bdd.md          # 시나리오
     ├── sdd.md          # 요구사항
     ├── ddd.md          # 도메인
     ├── verify.md       # 검증 기준
     └── edd.md          # 평가 기준
 ```
 
-하나의 `dd` Skill에서 요청한 단계의 `references/*.md`만 추가로 읽도록 지시합니다. 개별 단계가 별도 Skill이나 자동 실행 명령은 아닙니다.
-
-
-
-현재 Skill은 하나인 **`dd`**이며, 6개 단계는 필요한 때 선택합니다. 별도의 BDD/SDD/DDD/TDD/EDD Skill이나 `/dd-...` 슬래시 명령이 각각 구현된 것은 아닙니다.
-
-이 Skill은 순서대로 작업하는 지침을 갖고 있습니다. Spec Kit처럼 **단계를 나눠서 요청하고, 결과를 검토한 뒤 다음 단계로 진행**하는 방식으로 사용할 수 있습니다.
-
-| 단계 | AI에게 이렇게 요청하세요 | 확인할 문서 |
-| :--- | :--- | :--- |
-| **① Business** | “DD Skill로 업무 목적, 행위자, 용어와 규칙을 정리해 줘.” | `00-business-context.md` |
-| **② BDD** | “업무 정의를 바탕으로 정상·예외·취소·복구 시나리오를 작성하고 불명확한 정책은 질문으로 남겨 줘.” | `01-behavior.md` |
-| **③ SDD** | “확인된 시나리오에서 요구사항을 도출하고 각 REQ를 SCN·SRC에 연결해 줘.” | `02-requirements.md` |
-| **④ DDD** | “요구사항에 맞춰 도메인 책임, 경계, 불변조건을 정리해 줘.” | `03-domain.md` |
-| **⑤ Verification** | “SCN/REQ별 검증 기준과 테스트 항목을 정리해 줘.” | `04-verification.md` |
-| **⑥ EDD** | “확인 가능한 평가 기준을 정리해 줘. 측정하지 않은 결과는 추측하지 마.” | `05-evaluation.md` |
-
-첫 요청에서 아래처럼 말하면 됩니다.
-
-> **DD Skill을 사용해 ① Business부터 시작해 줘.**
-> `docs/dd/source-index.md`와 등록한 원문을 근거로 업무 목적과 규칙을 정리하고, 모호한 부분은 `OPEN`으로 남겨 줘. 확인이 끝나면 ② BDD로 넘어갈게.
-
-단계를 완료할 때마다 AI가 `docs/dd/model.json`의 ID, 출처, 참조 관계도 함께 유지하도록 하는 것이 중요합니다. **Skill은 작업 지침이지 자동 진행 엔진이 아니므로**, 단계별 결과와 다음 단계 진행 여부는 사용자와 코딩 AI가 확인해야 합니다.
-
-<details>
-<summary><strong>💬 단계별 호출 예시 더 보기</strong></summary>
-
-```text
-DD Skill의 BDD 단계만 진행해 줘.
-00-business-context.md를 확인하고 01-behavior.md에 Given/When/Then,
-예외와 복구 시나리오를 작성해 줘. 불명확한 정책은 Q-*로 남겨 줘.
-```
-
-```text
-DD Skill의 SDD 단계를 진행해 줘.
-확인된 SCN-*를 근거로 REQ-*를 작성하고, docs/dd/model.json에도
-출처와 관계를 기록해 줘. OPEN 정책은 확정된 요구사항으로 취급하지 마.
-```
-
-```text
-DD Skill의 Verification 단계로 진행해 줘.
-SCN-*와 REQ-* 각각에 대응하는 CHK-*를 정의해 줘.
-테스트 실행 결과를 만들어내지는 말고, 아직 실행하지 않았다면 NOT_RUN으로 둬.
-```
-
-</details>
+`SKILL.md`는 공통 규칙만 담고, AI가 요청한 단계의 `references/*.md`를 추가로 읽도록 지시합니다. **독립 단계별 Skill이나 자동 실행 엔진은 아직 없습니다.**
 
 ### CLI는 언제 다시 쓰나요?
 
