@@ -31,7 +31,6 @@ Start at Route; continue within the user's requested scope without further comma
 - Human decision gates are limited to conflicting user intent, material policy/acceptance changes without reliable evidence, security/permission/secrets decisions, destructive or irreversible data changes, production deployment, publication, financial actions, and consequential external side effects. Block the affected action; continue independent work when safe.
 - When authorized repository access permits, create a task branch, commit and push changes, run verification, and open a PR. Include scope, worker/task trace, decisions, assumptions, verification commands/results, tested head SHA, and unresolved questions in the PR description.
 - Create a Draft PR when a material human decision or required verification remains unresolved. Otherwise create a normal PR for human review. Human review and merge are the final approval boundary. Never auto-merge or push implementation changes directly to the default branch.
-- Independent tasks target the default branch. Dependent tasks may use a predecessor branch as the base (Stacked PR). After the predecessor merges, rebase the child and retarget its PR to the default branch. Stacked PR does not isolate workspaces.
 - Worktree automation is deferred. Until isolated workspaces are available, do not run concurrent workers against the same checkout.
 
 ## Method modules
@@ -49,4 +48,4 @@ Each method lives in methods/<id>/. Read method.json for its stages, Flow placem
 - Respect scope and permissions. A configured autonomous PR workflow authorizes task branch/commit/push/PR creation, not merging, deployment, destructive operations, or unrelated external side effects.
 - Verify uses actual available checks. Record applies EDD to actual evidence. Never claim unexecuted tests or unmeasured results.
 
-This is currently an agent-guided workflow, not a code-enforced FSM or multi-worker runtime. Automatic Skill discovery and compliance depend on the coding agent. Deterministic routing, task orchestration, automatic PR creation, Stacked PR management, Worktree isolation, and independent metric collection are not implemented.
+This is currently an agent-guided workflow, not a code-enforced FSM or multi-worker runtime. Automatic Skill discovery and compliance depend on the coding agent. Deterministic routing, task orchestration, automatic PR creation, Worktree isolation, and independent metric collection are not implemented.
