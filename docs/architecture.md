@@ -1,6 +1,6 @@
 # DD-AGENT 아키텍처
 
-2026-12-04 설계 결정: **단일 구조화 정본 + 필요 시 관계 탐색 + 단순 Flow/FSM**.
+2026-12-06 설계 결정: **단일 구조화 정본 + 필요 시 관계 탐색 + 단순 Flow + 자율 실행 + PR 기반 인간 최종 검토**.
 
 자세한 결정 배경과 변경 이력은 [설계 결정 기록](design-history.md), 각 DD의 실제 구현 범위는 [구현 현황](dd-implementation-status.md)을 참조한다.
 
@@ -12,15 +12,15 @@ Business Context와 BDD는 사용자 목적·업무 시나리오를 정의한다
 
 ## 데이터 단일 정본 (SSOT)
 
-- 대상 프로젝트 `docs/dd/model.json`이 BUS/GOAL/SCN/REQ/RULE/DOM/CHK/EVAL/Q 레코드, 상태, 출처 및 관계의 **기계 판독 가능한 정본**이다.
-- `docs/dd/*.md`는 사람이 이해·수정 제안·검토하기 위한 표현과 상세 설명이다. **동일한 관계를 독립적인 또 하나의 정본으로 관리하지 않는다.** 변경된 내용을 확인한 뒤 model.json의 ID와 관계에도 반영한다. MD의 자유 서술은 별도로 유지할 수 있다.
-- `SRC-*` 출처는 원본 스냅샷 `.dd-agent/sources/`와 manifest에서 관리한다. 레코드는 `sources: ["SRC-001"]`로 연결한다.
-- 레코드는 `{id,title,status,sources,links,data}`, 관계는 `{relation,target}` 형태. `data`에는 각 레코드 고유 속성을 둔다.
-- `dd-agent check`는 중복·유실 ID, 누락된 SRC, 잘못된 관계 등 **구조**를 검사한다. 의미적 완전성은 증명하지 않는다.
+- 대상 프로젝트 docs/dd/model.json이 BUS/GOAL/SCN/REQ/RULE/DOM/CHK/EVAL/Q 레코드, 상태, 출처 및 관계의 **기계 판독 가능한 정본**이다.
+- docs/dd/*.md는 사람이 이해·수정 제안·검토하기 위한 표현과 상세 설명이다. **동일한 관계를 독립적인 또 하나의 정본으로 관리하지 않는다.** 변경된 내용을 확인한 뒤 model.json의 ID와 관계에도 반영한다. MD의 자유 서술은 별도로 유지할 수 있다.
+- SRC-* 출처는 원본 스냅샷 .dd-agent/sources/와 manifest에서 관리한다. 레코드는 sources: ["SRC-001"]로 연결한다.
+- 레코드는 {id,title,status,sources,links,data}, 관계는 {relation,target} 형태. data에는 각 레코드 고유 속성을 둔다.
+- dd-agent check는 중복·유실 ID, 누락된 SRC, 잘못된 관계 등 **구조**를 검사한다. 의미적 완전성은 증명하지 않는다.
 
 ## Graph는 계산 결과이지 영속화 정본이 아님
 
-`dd-agent graph`는 model.json에서 `nodes`와 `edges`를 **조회 시 메모리에서 계산**해 JSON으로 출력한다. 별도의 graph.json, 그래프 DB 또는 온톨로지 엔진을 설치하지 않는다.
+dd-agent graph는 model.json에서 nodes와 edges를 **조회 시 메모리에서 계산**해 JSON으로 출력한다. 별도의 graph.json, 그래프 DB 또는 온톨로지 엔진을 설치하지 않는다.
 
 - Behavior 관점: GOAL·BUS·SCN·Q·RULE 필터링(향후)
 - Requirement 관점: SCN→REQ→DOM/CHK 추적(향후)
@@ -30,7 +30,39 @@ Business Context와 BDD는 사용자 목적·업무 시나리오를 정의한다
 
 ## 단일 Skill 개발 흐름
 
-현재 `/dd start`에서 Route → Implement → Verify → Record를 안내한다. BDD·SDD·DDD·TDD·EDD는 내부 규칙이다. 상태 확인은 Route에서 읽기 전용으로 처리하고, Verify는 실제 가능한 검사를 실행하도록 안내하며 Record는 증거와 EDD를 기록한다. 관리 CLI는 별개다.
+현재 /dd start에서 Route → Implement → Verify → Record를 안내한다. BDD·SDD·DDD·TDD·EDD는 내부 규칙이다. 상태 확인은 Route에서 읽기 전용으로 처리하고, Verify는 실제 가능한 검사를 실행하도록 안내하며 Record는 증거와 EDD를 기록한다. 관리 CLI는 별개다.
+
+### 자율 실행과 HITL 결정 게이트
+
+기본 원칙은 **인간이 매 단계 감독하는 것이 아니라, AI가 범위 안에서 끝까지 실행하고 인간은 중요한 결정과 최종 결과를 검토하는 것**이다.
+
+1. **초기 작업자 식별:** 프로젝트 설정에 소유자 식별자가 없을 때만 최초 1회 묻는다. 식별자는 영문 소문자 ASCII만 허용한다. 이미 값이 있으면 재질문하지 않는다. 기존 내부 설정 구조를 재사용하고 별도 설정 체계를 만들지 않는다.
+2. **작업자 계층:** 소유자 아래에 작업자와 하위 작업을 논리적으로 구성한다. 작업자·작업 식별자는 영문 소문자만 사용한다. 호스트가 서브 에이전트를 지원하면 독립 작업을 위임하고, 지원하지 않으면 같은 작업 계획을 순차적으로 처리한다. 지원하지 않는 병렬 실행을 한 것처럼 표시하지 않는다.
+3. **브랜치 규칙:** 실제 작업 브랜치는 <owner>/<worker>/<task> 형태의 leaf ref로 만든다. 작업자 계층은 메타데이터로 표현하며 owner/worker 같은 중간 브랜치를 별도로 만들지 않는다. Git은 owner/worker 브랜치와 owner/worker/task 브랜치를 동시에 둘 수 없기 때문이다.
+4. **AI 자율 판단:** 사용자 지시, 프로젝트 요구사항·모델, 등록된 출처, 기존 코드와 테스트, 과거 결정 순으로 근거를 확인한다. 일반적인 구현 선택과 되돌릴 수 있는 저위험 모호성은 최소 변경 원칙으로 결정하고 이유·가정을 기록한다. 단순한 선택지를 사용자에게 반복해서 묻지 않는다.
+5. **인간 결정 게이트:** 사용자 의도가 충돌하거나, 신뢰할 근거 없이 업무 정책·인수 기준이 실질적으로 달라지거나, 보안·권한·비밀정보·파괴적 데이터 변경·운영 배포·외부 공개 등 중대한 부작용이 발생할 수 있으면 해당 작업을 보류한다. 업무 정책 미확정은 Q/OPEN으로 보존한다. 독립된 다른 작업은 안전한 범위에서 계속한다.
+6. **PR과 최종 검토:** 저장소 권한과 기존 설정이 허용하는 경우 작업 브랜치에 커밋·푸시하고 PR을 생성한다. PR에는 작업 요약, 범위, 작업자/의존성 추적, 판단·가정, 검증 명령과 결과, 검증한 head SHA, 미해결 질문을 포함한다. 중요한 인간 결정이나 필수 검증이 남으면 Draft PR로 만든다. 인간이 PR을 검토하고 병합하는 것이 최종 승인이다. 자동 병합과 기본 브랜치 직접 푸시는 하지 않는다.
+
+실행 판단의 구분은 다음과 같다.
+
+| 상황 | 처리 |
+|---|---|
+| 기존 코드·명세·테스트로 답을 찾을 수 있음 | 근거를 확인하고 AI가 진행 |
+| 저위험·가역적인 구현 선택 | 최소 변경안을 선택하고 판단 기록 |
+| 근거가 부족하지만 업무 의미를 바꾸지 않는 세부사항 | 보수적인 기본값을 택하고 가정 기록 |
+| 업무 정책·사용자 의도·인수 기준의 실질적 불확실성 | Q/OPEN으로 보존하고 해당 작업을 인간 결정 대기 |
+| 보안·권한·파괴적 변경·운영/외부 부작용 | 필요한 권한을 확인할 때까지 해당 실행 중단 |
+| 구현 및 검증 완료 | PR 생성 후 인간 검토 대기, 자동 병합 금지 |
+
+**질문 최소화가 불확실성 은폐를 뜻하지는 않는다.** AI가 결정해도 되는 불확실성은 기록하고 진행하며, AI가 결정해서는 안 되는 불확실성은 분리해 보류한다.
+
+### 작업 메타데이터와 단일 정본의 경계
+
+작업자·브랜치·PR·실행 상태는 개발 실행 메타데이터다. 업무 의미를 담는 docs/dd/model.json에 작업 실행 레코드를 중복 저장하지 않는다. 작업 실행기가 도입될 때는 기존 내부 설정 및 작업 컨텍스트와 GitHub/Gitea PR 정보를 재사용하고, 별도 데이터베이스나 두 번째 작업 정본을 만들지 않는다.
+
+최소 추적 정보는 task_id, parent_task_id, owner_id, worker_id, branch, base_branch, status, decisions, verification, pr_url이다. 실제 저장 위치와 필드명은 기존 설정 구조를 확인한 뒤 구현 단계에서 확정한다.
+
+작업 공간 격리는 아직 지원하지 않는다. Worktree 자동화는 보류한다. 격리된 작업 공간이 없는 동안 동일 checkout을 여러 작업자가 동시에 수정하지 않고 순차 실행한다.
 
 ## 방법론 계약과 절차
 
@@ -44,16 +76,16 @@ Business Context와 BDD는 사용자 목적·업무 시나리오를 정의한다
 
 ## 코드 기반 Flow/FSM (향후)
 
-고정 실행 흐름: `Route → Implement → Verify → Record`.
+고정 실행 흐름: Route → Implement → Verify → Record.
 
-각 작업의 상태: `PENDING → RUNNING → VERIFYING → DONE | FAILED | BLOCKED`. 개발 실행 상태와 사용자 업무 상태는 별개다. **작업 간 선후 관계가 필요한 경우에만 DAG를 계산**하고, 단순 작업은 순차 Flow를 사용한다.
+각 작업의 상태: PENDING → RUNNING → VERIFYING → DONE | FAILED | BLOCKED. 개발 실행 상태와 사용자 업무 상태는 별개다. 작업 간 선후 관계가 필요한 경우에만 DAG를 계산하고, 단순 작업은 순차 Flow를 사용한다.
 
 계층 간 규칙, 실행 결과, 검증 증거는 ID와 commit SHA로 연결하되 작업별 그래프 사본이나 독립적인 상태 정본을 만들지 않는다. 신뢰할 수 없는 테스트 결과나 오래된 SHA로는 Merge를 허용하지 않는다.
 
 ## Phase 1 사용법
 
-`dd-agent init MyProject --requirements requirements.md` 또는 `dd-agent init --here`로 자료 및 Skill을 주입한다. 외부 코딩 AI가 Skill에 따라 원문을 해석하고, 업무 정의/BDD 시나리오를 작성한다. 사용자 검토 후 구조화된 model.json에 반영한다. AI 자동 업무 분석, 상태 머신, Merge Queue는 후속 단계다.
+dd-agent init MyProject --requirements requirements.md 또는 dd-agent init --here로 자료 및 Skill을 주입한다. 외부 코딩 AI가 Skill에 따라 원문을 해석하고, 업무 정의/BDD 시나리오를 작성한다. 사용자 검토 후 구조화된 model.json에 반영한다. AI 자동 업무 분석, 상태 머신, Merge Queue는 후속 단계다.
 
 ## 복잡성 통제
 
-agentic-core의 그래프/상태 모델 축소 사례를 참고한다. 새 그래프 저장소, Flow마다 독립 FSM, 중복 검증기를 도입하려면 현 구조로 해결할 수 없는 실제 실패 사례 및 EDD 근거가 필요하다.
+새 그래프 저장소, Flow마다 독립 FSM, 중복 검증기를 도입하려면 현 구조로 해결할 수 없는 실제 실패 사례 및 EDD 근거가 필요하다. 자율 작업자 기능도 동일하게 최소 추적 정보와 기존 설정·Git 기능을 우선 재사용한다.

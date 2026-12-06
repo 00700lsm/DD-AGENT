@@ -1,12 +1,18 @@
+# Changelog
+
+## [Unreleased]
+- AI가 일반적인 저위험 구현 선택을 자율적으로 처리하고 판단 근거를 기록하는 HITL 정책 정의.
+- 사용자 의도·업무 정책·보안·파괴적 변경 등 인간 결정 게이트와 Draft PR 기준 문서화.
+- 작업자 계층, 작업 단위 브랜치, PR 기반 인간 최종 검토 흐름 문서화.
+- Worktree 자동화는 보류하고, 현재 v0.9.0에 멀티 워커/PR 자동화 런타임이 포함되지 않음을 명시.
+
 ## [0.9.0] - 2026-12-04
 - BDD·SDD·DDD·TDD·EDD를 method.json 계약과 procedure.md 절차로 분리.
 - 공통 계약 구조 검사 추가. 의미적 판단이나 실제 테스트 실행을 대신하지 않음.
 - Skill 설치·안전 갱신·원격 실행 패키지에 방법론 모듈 반영.
 
-# Changelog
-
 ## [0.8.0] - 2026-12-04
-- 사용자 진입점은 `/dd start`로 통일하고 상태 안내는 Route로 흡수.
+- 사용자 진입점은 /dd start로 통일하고 상태 안내는 Route로 흡수.
 - Route/Implement/Verify/Record와 BDD·SDD·DDD·TDD·EDD 지침 분리.
 - Verify 실제 검사와 Record 증거 기반 평가 안내. 코드 기반 FSM은 미구현.
 - README에서 AI 채팅 사용법과 터미널 관리 CLI를 분리.
@@ -14,15 +20,15 @@
 
 ## [0.7.1] - 2026-12-04
 - 업무·요구사항 작업에서 명시적 Skill 호출 없이 단계 지침을 활용하도록 라우팅 규칙 보완(호스트 AI의 자동 선택은 보장되지 않음).
-- 요구사항 문서와 프로젝트 목표가 없으면 `start`가 한 가지 핵심 질문을 하고, 문서 없이도 자유 형식의 업무 목표로 시작 가능.
-- 읽기 전용 `/dd next`(Codex: `$dd next`)를 추가해 현재 상태와 다음 단계를 추천. CLI의 `check` 및 EDD 평가와 역할 분리.
+- 요구사항 문서와 프로젝트 목표가 없으면 start가 한 가지 핵심 질문을 하고, 문서 없이도 자유 형식의 업무 목표로 시작 가능.
+- 읽기 전용 /dd next(Codex: $dd next)를 추가해 현재 상태와 다음 단계를 추천. CLI의 check 및 EDD 평가와 역할 분리.
 - 단계별 자동 진행은 막힘 없는 범위로 제한하며, 의미적 승인·독립 실행 FSM은 계속 미구현.
 
 ## [0.7.0] - 2026-12-04
-- `/dd start`로 업무 맥락 탐색 단계 호출명을 변경하고 기존 `business` 호출 예시 제거.
-- 공통 Skill은 짧은 진입점으로 정리하고 단계별 지침은 `references/*.md`로 분리해 필요한 단계만 읽도록 구성.
+- /dd start로 업무 맥락 탐색 단계 호출명을 변경하고 기존 business 호출 예시 제거.
+- 공통 Skill은 짧은 진입점으로 정리하고 단계별 지침은 references/*.md로 분리해 필요한 단계만 읽도록 구성.
 - Verify(요구사항 충족 검증)와 EDD(성과·개발 품질 평가)의 책임을 별도 참조 지침으로 명시.
-- 기존 `dd-business-discovery` 관리 Skill은 검증된 원본에 한해 `/dd`로 안전하게 이전하고 변경된 파일은 보존.
+- 기존 dd-business-discovery 관리 Skill은 검증된 원본에 한해 /dd로 안전하게 이전하고 변경된 파일은 보존.
 - Windows/Linux 테스트와 원격 run.py에서 단계별 참조 파일을 설치하도록 보강.
 
 ## [0.6.2] - 2026-12-04
@@ -35,8 +41,8 @@
 - 신규 프로젝트의 AGENTS.md 관리 블록에도 같은 작성 방침 반영. AI 지침·코드·정본 데이터는 적용 제외.
 
 ## [0.6.0] - 2026-12-04
-- `dd-agent update [--here|--project PATH] [--dry-run]`로 관리 Skill/템플릿 해시 기반 안전 갱신.
-- `docs/dd/.dd-agent-install.json`에 관리 파일별 기준 SHA-256 저장, 사용자 변경 및 모델 정본 보존.
+- dd-agent update [--here|--project PATH] [--dry-run]로 관리 Skill/템플릿 해시 기반 안전 갱신.
+- docs/dd/.dd-agent-install.json에 관리 파일별 기준 SHA-256 저장, 사용자 변경 및 모델 정본 보존.
 - v0.5.1 Skill을 변경하지 않은 기존 프로젝트에 대한 갱신 호환.
 - Windows PowerShell 사용 가이드 및 GitHub Actions Windows/Python 버전 매트릭스 추가.
 
@@ -56,8 +62,8 @@
 - ZIP 소스에서 설치 없이 Python 모듈로 대상 프로젝트를 초기화하는 경로를 회귀 테스트에 추가.
 
 ## [0.4.0] - 2026-12-04
-- 단일 레코드 정본 `docs/dd/model.json` 도입 및 기본 참조·상태·출처 무결성 검사.
-- `dd-agent graph`로 저장 없이 관계 그래프를 필요할 때 계산.
+- 단일 레코드 정본 model.json 도입 및 기본 참조·상태·출처 무결성 검사.
+- dd-agent graph로 저장 없이 관계 그래프를 필요할 때 계산.
 - BDD 데이터 모델과 개발 Flow/FSM의 책임 구분, 필요 시 DAG만 사용하도록 아키텍처 정리.
 - 초기화 Skill·문서 인덱스·README·로드맵·검증 테스트 동기화.
 - 의미적 검증, 개발 Flow 및 변경 영향도 자동 분석은 아직 미구현.
