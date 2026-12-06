@@ -62,13 +62,7 @@ dd-agent graph는 model.json에서 nodes와 edges를 **조회 시 메모리에�
 
 최소 추적 정보는 task_id, parent_task_id, owner_id, worker_id, branch, base_branch, status, decisions, verification, pr_url이다. 실제 저장 위치와 필드명은 기존 설정 구조를 확인한 뒤 구현 단계에서 확정한다.
 
-### Stacked PR과 작업 공간 격리
-
-- 서로 독립된 작업의 PR은 기본 브랜치를 대상으로 한다.
-- 선행 작업이 있어야 통합 가능한 작업은 선행 작업 브랜치를 base로 지정해 Stacked PR로 연결한다.
-- 선행 PR이 병합되면 하위 브랜치를 갱신된 기본 브랜치에 rebase하고 PR base를 기본 브랜치로 변경한다. 검증은 변경된 head SHA에서 다시 수행한다.
-- Stacked PR은 **변경 의존성을 표현하는 방식**이지, 여러 작업자가 같은 파일 시스템에서 안전하게 병렬 작업하도록 격리하는 기능이 아니다.
-- Worktree 자동화는 현재 범위에서 제외한다. 격리된 작업 공간이 없는 동안 같은 checkout을 수정하는 작업은 병렬 실행하지 않는다.
+작업 공간 격리는 아직 지원하지 않는다. Worktree 자동화는 보류한다. 격리된 작업 공간이 없는 동안 동일 checkout을 여러 작업자가 동시에 수정하지 않고 순차 실행한다.
 
 ## 방법론 계약과 절차
 
