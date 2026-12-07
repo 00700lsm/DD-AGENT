@@ -8,7 +8,7 @@ from pathlib import Path
 DOCUMENTS = (
     "index.md", "00-business-context.md", "01-behavior.md",
     "02-requirements.md", "03-domain.md", "04-verification.md",
-    "05-evaluation.md", "06-design.md", "07-implementation-plan.md", "model.json"",
+    "05-evaluation.md", "06-design.md", "07-implementation-plan.md", "model.json",
 )
 SKILLS = (
     ".agents/skills/dd/SKILL.md",
