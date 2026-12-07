@@ -62,7 +62,7 @@ def extract_package(data: bytes, destination: Path) -> None:
             elif len(rel) == 4 and rel[1] == "templates" and rel[2] in ("flow", "references"):
                 if not rel[3].endswith(".md"):
                     continue
-            elif len(rel) == 5 and rel[1] == "templates" and rel[2] == "methods" and rel[3] in ("bdd", "sdd", "ddd", "tdd", "edd"):
+            elif len(rel) == 5 and rel[1] == "templates" and rel[2] == "methods" and rel[3] in ("bdd", "sdd", "ddd", "des", "tdd", "edd"):
                 if not rel[4].endswith((".md", ".json")):
                     continue
             else:
@@ -87,10 +87,11 @@ def extract_package(data: bytes, destination: Path) -> None:
         "ddagent/__init__.py", "ddagent/cli.py", "ddagent/bootstrap.py",
         "ddagent/model.py", "ddagent/methods.py", "ddagent/updater.py", "ddagent/templates/SKILL.md",
         "ddagent/templates/model.json",
+        "ddagent/templates/06-design.md", "ddagent/templates/07-implementation-plan.md",
         *[f"ddagent/templates/flow/{name}.md" for name in ("route", "implement", "verify", "record")],
         "ddagent/templates/methods/method.schema.json",
-        *[f"ddagent/templates/methods/{name}/method.json" for name in ("bdd", "sdd", "ddd", "tdd", "edd")],
-        *[f"ddagent/templates/methods/{name}/procedure.md" for name in ("bdd", "sdd", "ddd", "tdd", "edd")],
+        *[f"ddagent/templates/methods/{name}/method.json" for name in ("bdd", "sdd", "ddd", "des", "tdd", "edd")],
+        *[f"ddagent/templates/methods/{name}/procedure.md" for name in ("bdd", "sdd", "ddd", "des", "tdd", "edd")],
     ]
     if any(not (destination / item).is_file() for item in required):
         raise ValueError("GitHub ZIP에 실행에 필요한 파일이 부족합니다.")
