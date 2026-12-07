@@ -179,6 +179,7 @@ class UpgradeTests(unittest.TestCase):
                 path.unlink()
                 state["files"].pop(path.relative_to(self.project).as_posix(), None)
         old = (self.project / SKILLS[0]).parent / "references/next.md"
+        old.parent.mkdir(parents=True, exist_ok=True)
         old.write_text("user notes", encoding="utf-8")
         state_path.write_text(json.dumps(state), encoding="utf-8")
         before = state_path.read_bytes()
