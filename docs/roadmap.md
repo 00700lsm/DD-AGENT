@@ -23,8 +23,17 @@
 - [x] 초기 관리 파일 해시 기반 안전한 dd-agent update 및 dry-run (v0.6.0)
 - [ ] 데이터 모델 스키마 버전 마이그레이션, 충돌 자동 병합, 롤백
 
-## Phase 2 — SDD·DDD
-BDD에서 명세/도메인 도출, 출처 연결·파급 분석 강화. 정본은 계속 하나만 사용.
+## Phase 2 — 설계 산출물과 구현 준비
+- [x] BDD·SDD·DDD에서 이어지는 기술·경험 설계(DES) 절차 정의
+- [x] 프로젝트별 적용 영역을 선택하는 설계 문서 템플릿 추가 (Architecture, Data, API, UX/UI, Infrastructure, Security)
+- [x] Design Readiness 검토를 Route에 배치하고 기존 Flow 유지
+- [x] 다중 컴포넌트 변경을 위한 Implementation Plan 및 Task 의존성 템플릿 추가
+- [x] 전체 모델 덤프 대신 ID 기준 하위 그래프를 조회하는 dd-agent graph --focus 추가
+- [ ] 실제 프로젝트 샘플에서 설계 준비도와 구현 계획 품질 검증
+- [ ] 변경 영향 범위 기반 문서·모델 레코드 검색 정확도 평가
+- [ ] 설계 문서와 실제 코드/DB/API/UI 간 불일치 검출 기준 정의
+
+기술 설계와 구현 계획은 요청 범위에 필요한 만큼만 작성한다. 모든 프로젝트에 모든 설계 영역을 강제하지 않는다. 정본은 계속 하나만 사용한다.
 
 ## Phase 3 — 자율 실행과 PR 기반 HITL
 
