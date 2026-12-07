@@ -31,3 +31,11 @@ Mark irrelevant areas as not applicable with a short reason. A backend-only chan
 ## Readiness
 
 A design is ready when the affected implementation boundary, applicable data changes, interfaces, and user-facing behavior are sufficiently clear for the requested scope. Record N/A areas and reasons. Block only work that depends on unresolved consequential decisions.
+
+
+## Verify design conformance
+
+- During Verify, compare the changed implementation with the approved design decisions that apply to the current task.
+- Inspect actual schema/migrations, API contracts, UI states/components, architecture boundaries, security controls, and operational configuration only where relevant.
+- Passing tests do not prove design conformance. Record material deviations, missing implementation, and unverified areas as evidence.
+- A material design change returns to Route for review; an implementation defect returns to Implement.
