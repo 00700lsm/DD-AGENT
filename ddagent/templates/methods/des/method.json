@@ -19,42 +19,188 @@
       "flow_stage": "route",
       "objective": "Inspect the existing project and define the applicable technical and experience design without forcing irrelevant design areas.",
       "inputs": [
-        {"kind": "record", "name": "scenarios", "record_type": "SCN", "required": false, "description": "Behavior in scope."},
-        {"kind": "record", "name": "requirements", "record_type": "REQ", "required": false, "description": "Functional and quality requirements."},
-        {"kind": "record", "name": "domain_concepts", "record_type": "DOM", "required": false, "description": "Relevant domain concepts and responsibilities."},
-        {"kind": "artifact", "name": "design_document", "path": "docs/dd/06-design.md", "required": false, "description": "Existing design decisions."},
-        {"kind": "evidence", "name": "existing_project", "required": false, "description": "Relevant source code, configuration, migrations, tests, and repository conventions."}
+        {
+          "kind": "record",
+          "name": "scenarios",
+          "record_type": "SCN",
+          "required": false,
+          "description": "Behavior in scope."
+        },
+        {
+          "kind": "record",
+          "name": "requirements",
+          "record_type": "REQ",
+          "required": false,
+          "description": "Functional and quality requirements."
+        },
+        {
+          "kind": "record",
+          "name": "domain_concepts",
+          "record_type": "DOM",
+          "required": false,
+          "description": "Relevant domain concepts and responsibilities."
+        },
+        {
+          "kind": "artifact",
+          "name": "design_document",
+          "path": "docs/dd/06-design.md",
+          "required": false,
+          "description": "Existing design decisions."
+        },
+        {
+          "kind": "evidence",
+          "name": "existing_project",
+          "required": false,
+          "description": "Relevant source code, configuration, migrations, tests, and repository conventions."
+        }
       ],
       "outputs": [
-        {"kind": "artifact", "name": "design_document", "path": "docs/dd/06-design.md", "required": true, "description": "Applicable architecture, data, API, UX/UI, infrastructure, security, and operational decisions with traceable rationale."}
+        {
+          "kind": "artifact",
+          "name": "design_document",
+          "path": "docs/dd/06-design.md",
+          "required": true,
+          "description": "Applicable architecture, data, API, UX/UI, infrastructure, security, and operational decisions with traceable rationale."
+        }
       ],
       "completion": [
-        {"id": "applicability_explicit", "verification": "agent_review", "statement": "Each design area is marked applicable or not applicable with a reason; no irrelevant design is forced.", "required": true},
-        {"id": "design_grounded", "verification": "agent_review", "statement": "Design decisions follow existing project evidence and trace to relevant requirements or domain rules; assumptions remain explicit.", "required": true},
-        {"id": "design_conflicts_visible", "verification": "agent_review", "statement": "Conflicts, unresolved decisions, and implementation constraints are recorded rather than silently resolved.", "required": true}
+        {
+          "id": "applicability_explicit",
+          "verification": "agent_review",
+          "statement": "Each design area is marked applicable or not applicable with a reason; no irrelevant design is forced.",
+          "required": true
+        },
+        {
+          "id": "design_grounded",
+          "verification": "agent_review",
+          "statement": "Design decisions follow existing project evidence and trace to relevant requirements or domain rules; assumptions remain explicit.",
+          "required": true
+        },
+        {
+          "id": "design_conflicts_visible",
+          "verification": "agent_review",
+          "statement": "Conflicts, unresolved decisions, and implementation constraints are recorded rather than silently resolved.",
+          "required": true
+        }
       ]
     },
     {
       "id": "design_readiness",
-      "flow_stage": "verify",
+      "flow_stage": "route",
       "objective": "Check whether the applicable design decisions are sufficient to plan implementation.",
       "inputs": [
-        {"kind": "record", "name": "requirements", "record_type": "REQ", "required": false, "description": "Requirements in scope."},
-        {"kind": "record", "name": "domain_concepts", "record_type": "DOM", "required": false, "description": "Relevant domain model."},
-        {"kind": "artifact", "name": "design_document", "path": "docs/dd/06-design.md", "required": true, "description": "Design decisions to review."}
+        {
+          "kind": "record",
+          "name": "requirements",
+          "record_type": "REQ",
+          "required": false,
+          "description": "Requirements in scope."
+        },
+        {
+          "kind": "record",
+          "name": "domain_concepts",
+          "record_type": "DOM",
+          "required": false,
+          "description": "Relevant domain model."
+        },
+        {
+          "kind": "artifact",
+          "name": "design_document",
+          "path": "docs/dd/06-design.md",
+          "required": true,
+          "description": "Design decisions to review."
+        }
       ],
       "outputs": [
-        {"kind": "evidence", "name": "design_readiness_result", "required": true, "description": "Ready, conditionally ready, or blocked findings and reasons."}
+        {
+          "kind": "evidence",
+          "name": "design_readiness_result",
+          "required": true,
+          "description": "Ready, conditionally ready, or blocked findings and reasons."
+        }
       ],
       "completion": [
-        {"id": "implementation_boundary_clear", "verification": "agent_review", "statement": "Affected components, data changes, interfaces, and user-facing changes are clear enough for the requested scope.", "required": true},
-        {"id": "blocking_decisions_identified", "verification": "agent_review", "statement": "Any unresolved decision that changes behavior, security, data safety, or acceptance is explicitly blocked; independent work remains separable.", "required": true}
+        {
+          "id": "implementation_boundary_clear",
+          "verification": "agent_review",
+          "statement": "Affected components, data changes, interfaces, and user-facing changes are clear enough for the requested scope.",
+          "required": true
+        },
+        {
+          "id": "blocking_decisions_identified",
+          "verification": "agent_review",
+          "statement": "Any unresolved decision that changes behavior, security, data safety, or acceptance is explicitly blocked; independent work remains separable.",
+          "required": true
+        }
+      ]
+    },
+    {
+      "id": "design_conformance",
+      "flow_stage": "verify",
+      "objective": "Compare the implementation with approved design decisions and record material deviations.",
+      "inputs": [
+        {
+          "kind": "artifact",
+          "name": "design_document",
+          "path": "docs/dd/06-design.md",
+          "required": true,
+          "description": "Approved design decisions for the changed scope."
+        },
+        {
+          "kind": "evidence",
+          "name": "implementation",
+          "required": true,
+          "description": "Changed source, migrations, API contracts, UI artifacts, and actual runtime or test evidence as applicable."
+        }
+      ],
+      "outputs": [
+        {
+          "kind": "evidence",
+          "name": "design_conformance_result",
+          "required": true,
+          "description": "Conformance findings, justified deviations, and unresolved mismatches."
+        }
+      ],
+      "completion": [
+        {
+          "id": "implementation_matches_design",
+          "verification": "agent_review",
+          "statement": "The changed implementation matches applicable approved design decisions, or deviations are explicitly justified and routed for review.",
+          "required": true
+        },
+        {
+          "id": "design_regressions_visible",
+          "verification": "agent_review",
+          "statement": "Material differences in data, API, architecture, UX/UI, security, or operations are recorded and not hidden by passing tests.",
+          "required": true
+        }
       ]
     }
   ],
   "feedback_routes": [
-    {"when": "Design discovery exposes missing or contradictory business behavior.", "target_flow": "route", "target_method": "BDD", "reason": "Clarify observable behavior before fixing the design."},
-    {"when": "A design decision exposes an unsupported or contradictory requirement.", "target_flow": "route", "target_method": "SDD", "reason": "Resolve the requirement before implementation."},
-    {"when": "A design decision changes domain ownership or invariants.", "target_flow": "route", "target_method": "DDD", "reason": "Update the domain model before implementation."}
+    {
+      "when": "Design discovery exposes missing or contradictory business behavior.",
+      "target_flow": "route",
+      "target_method": "BDD",
+      "reason": "Clarify observable behavior before fixing the design."
+    },
+    {
+      "when": "A design decision exposes an unsupported or contradictory requirement.",
+      "target_flow": "route",
+      "target_method": "SDD",
+      "reason": "Resolve the requirement before implementation."
+    },
+    {
+      "when": "A design decision changes domain ownership or invariants.",
+      "target_flow": "route",
+      "target_method": "DDD",
+      "reason": "Update the domain model before implementation."
+    },
+    {
+      "when": "Implementation requires a material deviation from an approved design decision.",
+      "target_flow": "route",
+      "target_method": "DES",
+      "reason": "Review and update the design decision before accepting the deviation."
+    }
   ]
 }
