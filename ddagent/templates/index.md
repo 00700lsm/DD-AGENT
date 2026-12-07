@@ -11,7 +11,9 @@
 | 행위 | [BDD · Clarify](01-behavior.md) | SCN, Q |
 | 명세 | [SDD](02-requirements.md) | REQ |
 | 도메인 | [DDD](03-domain.md) | DOM |
+| 기술 설계 | [시스템·데이터·API·UX/UI 설계](06-design.md) | 문서 참조 ID |
+| 구현 계획 | [작업 분해 및 의존성](07-implementation-plan.md) | 실행 메타데이터 |
 | 검증 | [BDD · TDD](04-verification.md) | CHK |
 | 평가 | [EDD](05-evaluation.md) | EVAL |
 
-모든 레코드의 `sources`와 `links`는 `model.json`에서 관리합니다. 관계 그래프는 `dd-agent graph`로 조회 시 계산하며 별도 그래프 파일을 유지하지 않습니다. `dd-agent check`는 구조 검사를 담당합니다. 검증 통과가 업무 의미의 정확성을 증명하지는 않습니다.
+기술 설계와 구현 계획은 요청에 필요한 부분만 작성합니다. 구현 계획의 Task는 실행 메타데이터이며 업무 모델의 별도 레코드 체계를 만들지 않습니다. 모든 업무 레코드의 `sources`와 `links`는 `model.json`에서 관리합니다. 관계 그래프는 `dd-agent graph`로 조회 시 계산하며 별도 그래프 파일을 유지하지 않습니다. `dd-agent check`는 구조 검사를 담당합니다. 검증 통과가 업무 의미의 정확성을 증명하지는 않습니다.
