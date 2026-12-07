@@ -65,17 +65,17 @@ flowchart TD
     V -- "실패" --> I
     V -- "정책 불명확" --> R
     V -- "검증 결과 확보" --> REC["Record"]
-    R -. "BDD · SDD" .-> M[("model.json")]
-    I -. "DDD · TDD" .-> M
+    R -. "BDD · SDD · DDD · DES" .-> M[("model.json")]
+    I -. "DDD · DES · TDD" .-> M
     V -. "검증 증거" .-> M
     REC -. "EDD · 평가" .-> M
 ```
 
 | 흐름 | 역할 | 내부 적용 규칙 |
 | :--- | :--- | :--- |
-| Route | 목표·업무·범위 파악, 다음 작업 결정 | BDD, SDD |
-| Implement | 요청 범위에 맞춰 설계하고 구현 | DDD, TDD |
-| Verify | 실제 테스트와 구조 검사로 검증 | BDD 인수 조건, 회귀 테스트 |
+| Route | 목표·업무·범위 파악, 다음 작업 결정, 적용 가능한 기술·경험 설계 | BDD, SDD, DDD, DES |
+| Implement | 다중 컴포넌트 작업 계획을 세우고 구현 | DDD, DES, TDD |
+| Verify | 실제 테스트와 설계 준비도·구조 검사 | BDD 인수 조건, DES, TDD, 회귀 테스트 |
 | Record | 검증 증거를 기록하고 성과 평가 | EDD |
 
 문서만 요청했다면 코드를 구현하지 않습니다. 승인이나 중요한 정책 결정이 필요하면 AI가 멈춰 질문합니다. 필요한 검증을 실행하지 못했다면 그 사실을 기록합니다.
@@ -102,7 +102,7 @@ flowchart TD
     └── edd/ (method.json, procedure.md)
 ```
 
-`flow/`는 작업 순서, `methods/`는 방법론별 계약(`method.json`)과 실행 지침(`procedure.md`)을 담습니다. AI는 현재 작업에 필요한 지침만 읽습니다.
+`flow/`는 작업 순서, `methods/`는 방법론별 계약(`method.json`)과 실행 지침(`procedure.md`)을 담습니다. AI는 현재 작업에 필요한 지침과 문서 부분만 읽습니다. 전체 문서나 model.json을 매번 프롬프트에 넣지 않고, dd-agent graph --focus로 관련 관계만 조회합니다.
 
 <details>
 <summary><strong>📂 프로젝트에 추가되는 파일</strong></summary>
@@ -187,7 +187,7 @@ uvx --refresh --from git+https://github.com/00700lsm/DD-AGENT.git dd-agent updat
 | 프로젝트 초기화·안전한 갱신 | 구현 |
 | 출처 등록·모델 구조 검사·관계 조회 | 구현 |
 | 단일 진입점과 4단계 Flow | Skill 지침 |
-| BDD·SDD·DDD·TDD·EDD 방법론 계약 및 절차 | 계약 구조 검사 + Skill 지침 |
+| BDD·SDD·DDD·DES·TDD·EDD 방법론 계약 및 절차 | 계약 구조 검사 + Skill 지침 |
 | 실제 테스트 실행·증거 기록 | Skill 지침, AI 환경별 검증 필요 |
 | 코드 기반 FSM·DAG·병렬 실행 | 미구현 |
 | 독립 평가 실행기·자동 측정 | 미구현 |
