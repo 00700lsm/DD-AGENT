@@ -30,7 +30,7 @@ dd-agent graph는 model.json에서 nodes와 edges를 **조회 시 메모리에�
 
 ## 단일 Skill 개발 흐름
 
-현재 /dd start에서 Route → Implement → Verify → Record를 안내한다. BDD·SDD·DDD·TDD·EDD는 내부 규칙이다. 상태 확인은 Route에서 읽기 전용으로 처리하고, Verify는 실제 가능한 검사를 실행하도록 안내하며 Record는 증거와 EDD를 기록한다. 관리 CLI는 별개다.
+현재 /dd start에서 Route → Implement → Verify → Record를 안내한다. BDD·SDD·DDD·DES·TDD·EDD는 내부 규칙이다. 상태 확인은 Route에서 읽기 전용으로 처리하고, Verify는 실제 가능한 검사를 실행하도록 안내하며 Record는 증거와 EDD를 기록한다. 관리 CLI는 별개다.
 
 ### 자율 실행과 HITL 결정 게이트
 
@@ -66,7 +66,7 @@ dd-agent graph는 model.json에서 nodes와 edges를 **조회 시 메모리에�
 
 ## 방법론 계약과 절차
 
-상위 실행 흐름은 Route → Implement → Verify → Record 하나만 유지한다. BDD·SDD·DDD·TDD·EDD는 ddagent/templates/methods/<id>/의 method.json과 procedure.md로 정의한다.
+상위 실행 흐름은 Route → Implement → Verify → Record 하나만 유지한다. BDD·SDD·DDD·DES·TDD·EDD는 ddagent/templates/methods/<id>/의 method.json과 procedure.md로 정의한다.
 
 - method.json: 목적, 적용 조건, Flow 위치, 단계별 입력·출력, 완료 조건, 피드백 경로를 선언한다.
 - procedure.md: 질문 방식, 분석 순서, 판단 기준과 주의사항을 설명한다.
@@ -89,3 +89,30 @@ dd-agent init MyProject --requirements requirements.md 또는 dd-agent init --he
 ## 복잡성 통제
 
 새 그래프 저장소, Flow마다 독립 FSM, 중복 검증기를 도입하려면 현 구조로 해결할 수 없는 실제 실패 사례 및 EDD 근거가 필요하다. 자율 작업자 기능도 동일하게 최소 추적 정보와 기존 설정·Git 기능을 우선 재사용한다.
+
+
+## Route의 설계 범위와 Implement 진입 조건
+
+상위 Flow는 기존대로 Route → Implement → Verify → Record를 유지한다. BDD·SDD·DDD는 업무 행동, 요구사항, 도메인 규칙을 정리하고 DES는 구현에 필요한 기술·경험 설계를 담당한다. DES는 별도 최상위 Flow가 아니라 Route에서 선택적으로 적용하는 방법론 계약이다.
+
+DES의 설계 산출물은 대상 프로젝트의 docs/dd/06-design.md에 둔다. 프로젝트와 변경 범위에 따라 시스템 아키텍처, 데이터베이스, API·인터페이스, UX/UI, 인프라·운영, 보안 항목을 선택한다. 해당하지 않는 영역은 N/A와 이유를 남긴다. 도메인 모델을 데이터베이스 스키마로 그대로 옮기거나, API와 화면 구조를 도메인 경계로 간주하지 않는다.
+
+Route는 적용 가능한 설계가 구현 범위에 충분한지 검토한다. 중대한 정책·보안·데이터 안전 결정이 남아 있으면 그 결정에 의존하는 작업만 보류한다. 설계 문서가 모든 항목을 채웠다는 이유만으로 준비 완료 처리하지 않는다.
+
+## Implement 계획과 작업 분해
+
+다중 컴포넌트 변경은 Implement에서 docs/dd/07-implementation-plan.md를 작성하거나 갱신한 뒤 코드를 수정한다. 계획에는 관련 SCN/REQ/DOM, 설계 결정, 작업 범위, 선행 관계, 완료 조건과 검증 방법을 기록한다. 단순하고 범위가 좁은 수정은 기존 설계를 참조하고 계획 문서를 생략할 수 있다.
+
+Task는 실행 단위이며 업무 모델의 레코드가 아니다. 작업자·브랜치·PR·상태 같은 실행 메타데이터를 model.json에 넣지 않는다. DAG는 실제 선행 관계가 있을 때만 사용한다. 독립 작업을 형식적으로 연결하지 않는다.
+
+## 선택적 컨텍스트 로딩
+
+문서가 분리돼 있다는 이유로 모든 문서를 매 작업마다 프롬프트에 넣지 않는다.
+
+1. AGENTS.md, Skill, 현재 Flow 지침, docs/dd/index.md를 먼저 읽는다.
+2. 요청 범위에서 영향을 받는 SCN/REQ/DOM/RULE/CHK ID와 파일을 식별한다.
+3. 필요한 문서의 해당 절과 모델 레코드만 조회한다. dd-agent graph --focus <ID> --depth <N>는 관련 관계의 제한된 이웃을 반환한다.
+4. 출처 스냅샷은 특정 주장이나 규칙을 확인할 때만 열고, 필요한 부분만 읽는다.
+5. Implement와 Verify는 현재 Task와 관련된 설계·인수 조건·불변조건만 불러온다. 충돌이나 영향 범위가 드러날 때만 탐색 범위를 넓힌다.
+
+ dd-agent graph의 기본 전체 출력은 기존 호환성을 위해 유지한다. AI 지침에서는 컨텍스트 절약을 위해 --focus 조회를 우선한다. 이 기능은 그래프 전체를 별도 저장하거나 온톨로지 엔진을 도입하지 않는다.
