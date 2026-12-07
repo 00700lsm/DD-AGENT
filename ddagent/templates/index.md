@@ -1,6 +1,6 @@
 # DD 프로젝트 문서 인덱스
 
-코딩 AI에서 `/dd start`(Codex: `$dd start`)로 시작하거나 개발 작업을 요청하세요. AI는 Route → Implement → Verify → Record를 안내하며 BDD·SDD·DDD·TDD·EDD는 내부 규칙으로 적용합니다. 방향을 모르면 다음 작업을 자연어로 물어보세요. 업무 목표가 없다면 먼저 질문합니다.
+코딩 AI에서 `/dd start`(Codex: `$dd start`)로 시작하거나 개발 작업을 요청하세요. AI는 Route → Implement → Verify → Record를 안내하며 BDD·SDD·DDD·DES·TDD·EDD는 내부 규칙으로 적용합니다. 방향을 모르면 다음 작업을 자연어로 물어보세요. 업무 목표가 없다면 먼저 질문합니다.
 
 **데이터 정본은 [model.json](model.json) 하나입니다.** 문서의 표와 그림은 설명·검토용이며 레코드 관계를 중복 저장하는 별도의 정본이 아닙니다.
 
