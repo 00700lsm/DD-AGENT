@@ -65,8 +65,10 @@ flowchart TD
     V -- "실패" --> I
     V -- "정책 불명확" --> R
     V -- "검증 결과 확보" --> REC["Record"]
-    R -. "BDD · SDD · DDD · DES" .-> M[("model.json")]
-    I -. "DDD · DES · TDD" .-> M
+    R -. "BDD · SDD · DDD" .-> M[("model.json")]
+    R -. "DES" .-> D["06-design.md"]
+    I -. "DDD · TDD" .-> M
+    I -. "Implementation Plan" .-> P["07-implementation-plan.md"]
     V -. "검증 증거" .-> M
     REC -. "EDD · 평가" .-> M
 ```
