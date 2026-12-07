@@ -20,11 +20,12 @@
 ## Development conventions
 
 - Start from business objectives and observable user behaviors. Derive features from BDD scenarios rather than inventing a feature list first.
-- The sole advertised Skill entry point is /dd start (Codex: $dd start). Use Route → Implement → Verify → Record in ddagent/templates/flow/ and internal BDD/SDD/DDD/TDD/EDD references. Prefer implicit selection and continue within scope. Ask for missing goals, keep read-only guidance read-only, run actual authorized checks and record evidence. The separate dd-agent management CLI is not a Skill command; document it separately.
-- Use docs/dd/model.json as the single machine-readable source of truth for business IDs, links, statuses, and evidence references. Human-facing Markdown is for description and review, not a second structured registry.
+- The sole advertised Skill entry point is /dd start (Codex: $dd start). Use Route → Implement → Verify → Record in ddagent/templates/flow/ and internal BDD/SDD/DDD/DES/TDD/EDD references. Prefer implicit selection and continue within scope. Ask for missing goals, keep read-only guidance read-only, run actual authorized checks and record evidence. The separate dd-agent management CLI is not a Skill command; document it separately.
+- Use docs/dd/model.json as the single machine-readable source of truth for business IDs, links, statuses, and evidence references. Human-facing Markdown is for description and review, not a second structured registry. Design artifacts and implementation plans are scoped documents, not additional business registries.
 - Compute relationships through dd-agent graph. Do not add a persistent graph database or ontology engine without a demonstrated need.
 - Future code-enforced execution architecture: Route → Implement → Verify → Record with one task FSM, and a DAG only for genuine task dependencies. This runtime is not yet implemented.
 - Register evidence using SRC-*; preserve ambiguous business rules as OPEN until confirmed. dd-agent check verifies structural integrity, not business meaning.
+- Load context selectively: start from docs/dd/index.md, identify affected IDs, and retrieve only relevant document sections, model records, and source excerpts. Do not dump all docs/dd files, model.json, or source snapshots into the prompt. Use dd-agent graph --focus <ID> --depth <N> for bounded relationship context.
 - If parallel development is introduced later, resolve semantic conflicts explicitly and gate merges on current commit SHA and independent verification.
 - Preserve user-owned files and confidential project content. Maintain backward-compatible updates where possible and keep source SKILL.md synchronized with generated host copies.
 - Use commit subjects containing [vMAJOR.MINOR.PATCH]. On a release, update VERSION and CHANGELOG.md consistently.
