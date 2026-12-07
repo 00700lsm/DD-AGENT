@@ -1,6 +1,6 @@
 # Record
 
-Apply the EDD contract and procedure in `methods/edd/` to actual verification evidence.
+Apply the EDD contract and procedure in `methods/edd/` to actual verification evidence. EDD evaluates goal fulfillment and process effectiveness; it does not replace TDD or the Verify checks.
 
 - Record scope, changed files, related IDs, decisions, commands, outcomes, tested revision and blockers in existing review documents and model.json. No second registry.
 - Evaluate goal/behavior coverage and pre-established metrics from actual evidence. Store results in EVAL data; mark unavailable metrics NOT_MEASURED.

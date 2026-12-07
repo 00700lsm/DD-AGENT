@@ -22,6 +22,8 @@ class BootstrapTests(unittest.TestCase):
         self.assertEqual(read_manifest(self.project)["sources"][0]["id"], "SRC-001")
         self.assertTrue((self.project / "docs/dd/00-business-context.md").exists())
         self.assertTrue((self.project / "docs/dd/01-behavior.md").exists())
+        self.assertTrue((self.project / "docs/dd/06-design.md").exists())
+        self.assertTrue((self.project / "docs/dd/07-implementation-plan.md").exists())
         self.assertTrue((self.project / ".agents/skills/dd/SKILL.md").exists())
         self.assertTrue((self.project / ".claude/skills/dd/SKILL.md").exists())
         self.assertIn("korean-humanizer/instruction.md", (self.project / "AGENTS.md").read_text(encoding="utf-8"))
@@ -43,12 +45,14 @@ class BootstrapTests(unittest.TestCase):
                 self.assertTrue((self.project / host / "skills/dd" / child).is_file(), child)
         self.assertFalse((root / "references/next.md").exists())
         self.assertTrue((root / "methods/method.schema.json").is_file())
-        for method_id in ("bdd", "sdd", "ddd", "tdd", "edd"):
+        for method_id in ("bdd", "sdd", "ddd", "des", "tdd", "edd"):
             self.assertTrue((root / f"methods/{method_id}/method.json").is_file())
             self.assertTrue((root / f"methods/{method_id}/procedure.md").is_file())
         self.assertIn("What business problem", (root / "flow/route.md").read_text(encoding="utf-8"))
         self.assertIn("dd-agent check", (root / "flow/verify.md").read_text(encoding="utf-8"))
         self.assertIn("NOT_MEASURED", (root / "flow/record.md").read_text(encoding="utf-8"))
+        self.assertIn("selective", skill.lower())
+        self.assertIn("--focus", skill)
 
     def test_idempotent_and_preserves_human_edits(self):
         req = self.project / "requirements.txt"

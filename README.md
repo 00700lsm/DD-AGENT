@@ -49,7 +49,7 @@ uvx --from git+https://github.com/00700lsm/DD-AGENT.git dd-agent init --here
 프로젝트를 열고 시작 명령을 입력하거나 원하는 개발 작업을 자연어로 요청하세요. 업무 목적이 불분명하면 AI가 먼저 질문합니다.
 
 > [!TIP]
-> 별도의 BDD, SDD, DDD, TDD, EDD 명령을 외울 필요가 없습니다. 방향을 모르겠다면 "다음에 무엇을 하면 돼?"라고 물어보세요. 상태만 확인하는 요청은 파일을 수정하지 않습니다.
+> 별도의 BDD, SDD, DDD, DES, TDD, EDD 명령을 외울 필요가 없습니다. 방향을 모르겠다면 "다음에 무엇을 하면 돼?"라고 물어보세요. 상태만 확인하는 요청은 파일을 수정하지 않습니다.
 
 <a id="workflow"></a>
 ## 🧩 개발 흐름
@@ -65,17 +65,19 @@ flowchart TD
     V -- "실패" --> I
     V -- "정책 불명확" --> R
     V -- "검증 결과 확보" --> REC["Record"]
-    R -. "BDD · SDD" .-> M[("model.json")]
+    R -. "BDD · SDD · DDD" .-> M[("model.json")]
+    R -. "DES" .-> D["06-design.md"]
     I -. "DDD · TDD" .-> M
+    I -. "Implementation Plan" .-> P["07-implementation-plan.md"]
     V -. "검증 증거" .-> M
     REC -. "EDD · 평가" .-> M
 ```
 
 | 흐름 | 역할 | 내부 적용 규칙 |
 | :--- | :--- | :--- |
-| Route | 목표·업무·범위 파악, 다음 작업 결정 | BDD, SDD |
-| Implement | 요청 범위에 맞춰 설계하고 구현 | DDD, TDD |
-| Verify | 실제 테스트와 구조 검사로 검증 | BDD 인수 조건, 회귀 테스트 |
+| Route | 목표·업무·범위 파악, 다음 작업 결정, 적용 가능한 기술·경험 설계 | BDD, SDD, DDD, DES |
+| Implement | 다중 컴포넌트 작업 계획을 세우고 구현 | DDD, DES, TDD |
+| Verify | 실제 테스트와 설계 준비도·구조 검사 | BDD 인수 조건, DES, TDD, 회귀 테스트 |
 | Record | 검증 증거를 기록하고 성과 평가 | EDD |
 
 문서만 요청했다면 코드를 구현하지 않습니다. 승인이나 중요한 정책 결정이 필요하면 AI가 멈춰 질문합니다. 필요한 검증을 실행하지 못했다면 그 사실을 기록합니다.
@@ -98,11 +100,12 @@ flowchart TD
     ├── bdd/ (method.json, procedure.md)
     ├── sdd/ (method.json, procedure.md)
     ├── ddd/ (method.json, procedure.md)
+    ├── des/ (method.json, procedure.md)
     ├── tdd/ (method.json, procedure.md)
     └── edd/ (method.json, procedure.md)
 ```
 
-`flow/`는 작업 순서, `methods/`는 방법론별 계약(`method.json`)과 실행 지침(`procedure.md`)을 담습니다. AI는 현재 작업에 필요한 지침만 읽습니다.
+`flow/`는 작업 순서, `methods/`는 방법론별 계약(`method.json`)과 실행 지침(`procedure.md`)을 담습니다. AI는 현재 작업에 필요한 지침과 문서 부분만 읽습니다. 전체 문서나 model.json을 매번 프롬프트에 넣지 않고, dd-agent graph --focus로 관련 관계만 조회합니다.
 
 <details>
 <summary><strong>📂 프로젝트에 추가되는 파일</strong></summary>
@@ -122,6 +125,8 @@ MyProject/
 │   ├── 03-domain.md
 │   ├── 04-verification.md
 │   ├── 05-evaluation.md
+│   ├── 06-design.md
+│   ├── 07-implementation-plan.md
 │   └── .dd-agent-install.json
 ├── .agents/skills/dd/
 ├── .claude/skills/dd/
@@ -166,9 +171,9 @@ AI 간 지침과 작업 기록은 영어로 작성합니다. 사람이 읽는 RE
 | `update` | 관리 파일 갱신 |
 | `status` | 등록된 근거 문서 상태 확인 |
 | `check` | 원문 해시와 모델의 구조적 정합성 검사 |
-| `graph` | 모델 관계를 JSON으로 출력 |
+| `graph` | 모델 관계를 JSON으로 출력하며 `--focus ID --depth N`으로 범위를 제한 |
 
-관리 CLI는 직접 설치하지 않고도 `uvx`로 실행할 수 있습니다. 개발 중에는 AI가 필요한 경우 구조 검사를 실행하도록 안내합니다. `check`는 애플리케이션 테스트를 대신하지 않습니다.
+관리 CLI는 직접 설치하지 않고도 `uvx`로 실행할 수 있습니다. 개발 중에는 AI가 필요한 경우 구조 검사를 실행하도록 안내합니다. `check`는 애플리케이션 테스트를 대신하지 않습니다. 컨텍스트를 좁혀 조회하려면 `dd-agent graph --focus SCN-001 --depth 2`처럼 사용하세요.
 
 **기존 프로젝트 갱신**
 
@@ -187,7 +192,7 @@ uvx --refresh --from git+https://github.com/00700lsm/DD-AGENT.git dd-agent updat
 | 프로젝트 초기화·안전한 갱신 | 구현 |
 | 출처 등록·모델 구조 검사·관계 조회 | 구현 |
 | 단일 진입점과 4단계 Flow | Skill 지침 |
-| BDD·SDD·DDD·TDD·EDD 방법론 계약 및 절차 | 계약 구조 검사 + Skill 지침 |
+| BDD·SDD·DDD·DES·TDD·EDD 방법론 계약 및 절차 | 계약 구조 검사 + Skill 지침 |
 | 실제 테스트 실행·증거 기록 | Skill 지침, AI 환경별 검증 필요 |
 | 코드 기반 FSM·DAG·병렬 실행 | 미구현 |
 | 독립 평가 실행기·자동 측정 | 미구현 |

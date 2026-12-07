@@ -5,7 +5,7 @@ from pathlib import Path
 
 from ddagent.bootstrap import initialize, verify
 from ddagent.cli import main
-from ddagent.model import derive_graph, read_model, validate_model
+from ddagent.model import derive_graph, focus_graph, read_model, validate_model
 
 
 class ModelTests(unittest.TestCase):
@@ -41,6 +41,27 @@ class ModelTests(unittest.TestCase):
         self.assertEqual(graph["edges"], [{"from": "SCN-001", "to": "GOAL-001", "relation": "realizes"}])
         self.assertEqual(main(["graph", "--project", str(self.project)]), 0)
         self.assertFalse((self.project / "docs/dd/graph.json").exists())
+
+    def test_focus_graph_returns_bounded_neighborhood(self):
+        model = {
+            "schema_version": 1,
+            "records": [
+                {"id": "GOAL-001", "title": "목표", "status": "DRAFT", "sources": [], "links": [], "data": {}},
+                {"id": "SCN-001", "title": "행위", "status": "DRAFT", "sources": [], "links": [
+                    {"relation": "realizes", "target": "GOAL-001"}], "data": {}},
+                {"id": "REQ-001", "title": "요구사항", "status": "DRAFT", "sources": [], "links": [
+                    {"relation": "derived_from", "target": "SCN-001"}], "data": {}},
+                {"id": "DOM-001", "title": "도메인", "status": "DRAFT", "sources": [], "links": [], "data": {}},
+            ],
+        }
+        graph = derive_graph(model)
+        focused = focus_graph(graph, ["SCN-001"], depth=1)
+        self.assertEqual({node["id"] for node in focused["nodes"]}, {"SCN-001", "GOAL-001", "REQ-001"})
+        self.assertEqual(len(focused["edges"]), 2)
+        with self.assertRaises(ValueError):
+            focus_graph(graph, ["MISSING-001"])
+        with self.assertRaises(ValueError):
+            focus_graph(graph, ["SCN-001"], depth=-1)
 
     def test_dangling_reference_and_duplicate_are_rejected(self):
         rec = {"id": "REQ-001", "title": "등록", "status": "OPEN", "sources": [],

@@ -1,6 +1,13 @@
 # Changelog
 
 ## [Unreleased]
+- Route → Implement → Verify → Record 흐름은 유지하고, Route에 선택적 기술·경험 설계(DES)와 Design Readiness 검토 추가.
+- Architecture, Data/Database, API, UX/UI, Infrastructure, Security 설계 템플릿과 다중 컴포넌트 구현 계획 템플릿 추가.
+- Implement에서 Task 범위·완료 조건·실제 의존성을 계획하도록 지침 보강.
+- docs/dd 전체와 model.json을 매번 프롬프트에 넣지 않도록 선택적 컨텍스트 로딩 규칙 추가.
+- dd-agent graph에 --focus/--depth를 추가해 관련 관계만 제한적으로 조회.
+- DES의 Design Readiness는 Route에서, 실제 구현과 설계의 정합성 검토는 Verify에서 수행하도록 분리.
+- GitHub 직접 실행 패키지(run.py)에 DES 계약과 새 문서 템플릿 포함.
 - AI가 일반적인 저위험 구현 선택을 자율적으로 처리하고 판단 근거를 기록하는 HITL 정책 정의.
 - 사용자 의도·업무 정책·보안·파괴적 변경 등 인간 결정 게이트와 Draft PR 기준 문서화.
 - 작업자 계층, 작업 단위 브랜치, PR 기반 인간 최종 검토 흐름 문서화.

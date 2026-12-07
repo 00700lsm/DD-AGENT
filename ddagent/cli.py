@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 
 from .bootstrap import initialize, verify, read_manifest
-from .model import derive_graph, read_model
+from .model import derive_graph, focus_graph, read_model
 from .updater import update_project
 
 
@@ -44,6 +44,8 @@ def main(argv=None):
 
     graph = sub.add_parser("graph", help="구조화 정본에서 관계 그래프를 메모리로 계산")
     graph.add_argument("--project", type=Path, default=Path.cwd())
+    graph.add_argument("--focus", action="append", default=[], metavar="ID", help="관련 하위 그래프의 기준 ID (반복 가능)")
+    graph.add_argument("--depth", type=int, default=1, help="기준 ID에서 탐색할 관계 깊이 (기본값 1)")
     update = sub.add_parser("update", help="프로젝트 DD-AGENT 관리 파일만 안전하게 갱신")
     update.add_argument("--here", action="store_true", help="현재 프로젝트 갱신")
     update.add_argument("--project", type=Path, help="갱신할 프로젝트 위치")
@@ -83,7 +85,12 @@ def main(argv=None):
                 for error in errors:
                     print("FAIL: " + error, file=sys.stderr)
                 return 1
-            print(json.dumps(derive_graph(read_model(args.project)), ensure_ascii=False, indent=2))
+            derived = derive_graph(read_model(args.project))
+            if args.focus:
+                derived = focus_graph(derived, args.focus, args.depth)
+            elif args.depth != 1:
+                raise ValueError("--depth는 --focus와 함께 사용해야 합니다.")
+            print(json.dumps(derived, ensure_ascii=False, indent=2))
             return 0
         if args.command == "status":
             manifest = read_manifest(args.project)

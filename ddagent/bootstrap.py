@@ -8,7 +8,7 @@ from pathlib import Path
 DOCUMENTS = (
     "index.md", "00-business-context.md", "01-behavior.md",
     "02-requirements.md", "03-domain.md", "04-verification.md",
-    "05-evaluation.md", "model.json",
+    "05-evaluation.md", "06-design.md", "07-implementation-plan.md", "model.json",
 )
 SKILLS = (
     ".agents/skills/dd/SKILL.md",
@@ -17,7 +17,7 @@ SKILLS = (
 )
 LEGACY_SKILLS = tuple(item.replace("/dd/SKILL.md", "/dd-business-discovery/SKILL.md") for item in SKILLS)
 FLOW_STEPS = ("route", "implement", "verify", "record")
-METHOD_IDS = ("bdd", "sdd", "ddd", "tdd", "edd")
+METHOD_IDS = ("bdd", "sdd", "ddd", "des", "tdd", "edd")
 METHOD_FILES = ("methods/method.schema.json",) + tuple(
     f"methods/{name}/{file}" for name in METHOD_IDS for file in ("method.json", "procedure.md")
 )
@@ -29,7 +29,7 @@ AGENT_SECTION = """
 Read `.agents/skills/dd/SKILL.md` for relevant project requests.
 The only advertised entry point is /dd start (Codex: $dd start).
 Follow Route -> Implement -> Verify -> Record; load relevant internal
-BDD/SDD/DDD/TDD/EDD method contracts and procedures. Prefer implicit Skill selection.
+BDD/SDD/DDD/DES/TDD/EDD method contracts and procedures. Prefer implicit Skill selection.
 A requirements file is optional; ask for missing goals. Read-only guidance
 stays read-only. Continue within scope without extra commands. Pause for
 material decisions, missing evidence or permissions. Run authorized checks

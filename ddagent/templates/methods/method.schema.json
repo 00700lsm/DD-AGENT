@@ -21,6 +21,7 @@
         "BDD",
         "SDD",
         "DDD",
+        "DES",
         "TDD",
         "EDD"
       ]
@@ -262,6 +263,7 @@
             "BDD",
             "SDD",
             "DDD",
+            "DES",
             "TDD",
             "EDD"
           ]

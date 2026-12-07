@@ -100,3 +100,41 @@ def derive_graph(model: dict) -> dict:
     for src in sorted(all_sources):
         nodes.append({"id": src, "type": "SRC", "title": src})
     return {"schema_version": 1, "nodes": nodes, "edges": edges}
+
+
+
+def focus_graph(graph: dict, focus_ids: list[str], depth: int = 1) -> dict:
+    """Return a bounded neighborhood without exposing the entire project graph."""
+    if depth < 0:
+        raise ValueError("graph depth must be zero or greater")
+    nodes = {node["id"]: node for node in graph.get("nodes", [])}
+    missing = [ident for ident in focus_ids if ident not in nodes]
+    if missing:
+        raise ValueError("unknown focus ID(s): " + ", ".join(missing))
+
+    adjacency: dict[str, set[str]] = {ident: set() for ident in nodes}
+    for edge in graph.get("edges", []):
+        source, target = edge["from"], edge["to"]
+        adjacency.setdefault(source, set()).add(target)
+        adjacency.setdefault(target, set()).add(source)
+
+    selected = set(focus_ids)
+    frontier = set(focus_ids)
+    for _ in range(depth):
+        following = set()
+        for ident in frontier:
+            following.update(adjacency.get(ident, set()))
+        following.difference_update(selected)
+        selected.update(following)
+        frontier = following
+        if not frontier:
+            break
+
+    return {
+        "schema_version": graph.get("schema_version", 1),
+        "nodes": [node for ident, node in nodes.items() if ident in selected],
+        "edges": [
+            edge for edge in graph.get("edges", [])
+            if edge["from"] in selected and edge["to"] in selected
+        ],
+    }

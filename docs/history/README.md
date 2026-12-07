@@ -19,6 +19,8 @@
 
 ## 날짜별 기록
 
+- [2026-12-07 · Route 유지, 기술 설계 단계와 선택적 컨텍스트 로딩](2026-12-07-design-phase-and-context-loading.md)
+
 - [2026-12-06 · 질문 최소화 원칙 유지와 PR 종속성 관리 보류](2026-12-06-question-minimization.md)
 - [2026-12-04 · 방법론 계약과 절차 모듈 구현](2026-12-04-method-contracts.md)
 
