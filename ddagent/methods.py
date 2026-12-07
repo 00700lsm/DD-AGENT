@@ -7,7 +7,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-METHOD_IDS = ("BDD", "SDD", "DDD", "TDD", "EDD")
+METHOD_IDS = ("BDD", "SDD", "DDD", "DES", "TDD", "EDD")
 FLOW_STAGES = frozenset({"route", "implement", "verify", "record"})
 RECORD_TYPES = frozenset({"BUS", "GOAL", "SCN", "REQ", "RULE", "DOM", "CHK", "EVAL", "Q"})
 IO_KINDS = frozenset({"record", "artifact", "evidence", "metric"})
@@ -149,7 +149,7 @@ def validate_method_contract(contract: object, expected_id: str | None = None) -
 
 
 def validate_method_bundle(directory: Path) -> list[str]:
-    """Validate all five installed contracts and their companion procedures."""
+    """Validate all installed method contracts and their companion procedures."""
     directory = Path(directory)
     errors = []
     schema_path = directory / "method.schema.json"
