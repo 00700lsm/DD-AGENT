@@ -49,7 +49,7 @@ uvx --from git+https://github.com/00700lsm/DD-AGENT.git dd-agent init --here
 프로젝트를 열고 시작 명령을 입력하거나 원하는 개발 작업을 자연어로 요청하세요. 업무 목적이 불분명하면 AI가 먼저 질문합니다.
 
 > [!TIP]
-> 별도의 BDD, SDD, DDD, TDD, EDD 명령을 외울 필요가 없습니다. 방향을 모르겠다면 "다음에 무엇을 하면 돼?"라고 물어보세요. 상태만 확인하는 요청은 파일을 수정하지 않습니다.
+> 별도의 BDD, SDD, DDD, DES, TDD, EDD 명령을 외울 필요가 없습니다. 방향을 모르겠다면 "다음에 무엇을 하면 돼?"라고 물어보세요. 상태만 확인하는 요청은 파일을 수정하지 않습니다.
 
 <a id="workflow"></a>
 ## 🧩 개발 흐름
@@ -98,6 +98,7 @@ flowchart TD
     ├── bdd/ (method.json, procedure.md)
     ├── sdd/ (method.json, procedure.md)
     ├── ddd/ (method.json, procedure.md)
+    ├── des/ (method.json, procedure.md)
     ├── tdd/ (method.json, procedure.md)
     └── edd/ (method.json, procedure.md)
 ```
@@ -122,6 +123,8 @@ MyProject/
 │   ├── 03-domain.md
 │   ├── 04-verification.md
 │   ├── 05-evaluation.md
+│   ├── 06-design.md
+│   ├── 07-implementation-plan.md
 │   └── .dd-agent-install.json
 ├── .agents/skills/dd/
 ├── .claude/skills/dd/
@@ -166,9 +169,9 @@ AI 간 지침과 작업 기록은 영어로 작성합니다. 사람이 읽는 RE
 | `update` | 관리 파일 갱신 |
 | `status` | 등록된 근거 문서 상태 확인 |
 | `check` | 원문 해시와 모델의 구조적 정합성 검사 |
-| `graph` | 모델 관계를 JSON으로 출력 |
+| `graph` | 모델 관계를 JSON으로 출력하며 `--focus ID --depth N`으로 범위를 제한 |
 
-관리 CLI는 직접 설치하지 않고도 `uvx`로 실행할 수 있습니다. 개발 중에는 AI가 필요한 경우 구조 검사를 실행하도록 안내합니다. `check`는 애플리케이션 테스트를 대신하지 않습니다.
+관리 CLI는 직접 설치하지 않고도 `uvx`로 실행할 수 있습니다. 개발 중에는 AI가 필요한 경우 구조 검사를 실행하도록 안내합니다. `check`는 애플리케이션 테스트를 대신하지 않습니다. 컨텍스트를 좁혀 조회하려면 `dd-agent graph --focus SCN-001 --depth 2`처럼 사용하세요.
 
 **기존 프로젝트 갱신**
 
