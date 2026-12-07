@@ -28,7 +28,7 @@ class BootstrapTests(unittest.TestCase):
         self.assertIn("handoffs", (self.project / "AGENTS.md").read_text(encoding="utf-8"))
         skill = (self.project / ".agents/skills/dd/SKILL.md").read_text(encoding="utf-8")
         self.assertIn("argument-hint: \"[start]\"", skill)
-        self.assertIn("A requirements file is **optional**", skill)
+        self.assertIn("A requirements file is optional.", skill)
         self.assertIn("Write agent-to-agent instructions", skill)
         self.assertEqual(verify(self.project), [])
 
