@@ -3,6 +3,7 @@ import argparse
 import sys
 from pathlib import Path
 
+from . import __version__
 from .bootstrap import initialize, verify, read_manifest
 from .model import derive_graph, read_model
 from .updater import update_project
@@ -27,6 +28,7 @@ def main(argv=None):
         prog="dd-agent",
         description="새 프로젝트를 생성하거나 기존 프로젝트에 DD Skill과 업무·BDD 문서를 적용",
     )
+    parser.add_argument("-V", "--version", action="version", version=f"dd-agent {__version__}")
     sub = parser.add_subparsers(dest="command")
     init = sub.add_parser("init", help="새 프로젝트 생성 또는 기존 프로젝트에 DD 구조 적용")
     init.add_argument("name", nargs="?", help="새 프로젝트 이름/경로 (생략: 현재 폴더)")

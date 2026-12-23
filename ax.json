@@ -3,7 +3,7 @@
   "kind": "harness",
   "id": "dd-agent",
   "name": "DD-AGENT",
-  "version": "v0.9.0",
+  "version": "v0.9.1",
   "summary": "코드보다 업무를 먼저 이해하는 AI 코딩 하네스 (업무 목적 → 구현 → 검증 → 결과 기록)",
   "channel": "stable",
   "runtime": "python >= 3.10",
@@ -14,15 +14,15 @@
     "Gemini CLI"
   ],
   "install": "uvx --from git+https://github.com/00700lsm/DD-AGENT.git dd-agent init --here",
-  "verify": "uvx --from git+https://github.com/00700lsm/DD-AGENT.git dd-agent --help",
+  "verify": "uvx --from git+https://github.com/00700lsm/DD-AGENT.git dd-agent --version",
   "repo_url": "https://github.com/00700lsm/DD-AGENT",
-  "changelog": "- BDD·SDD·DDD·TDD·EDD를 method.json 계약과 procedure.md 절차로 분리\n- 공통 계약 구조 검사 추가\n- Skill 설치·안전 갱신·원격 실행 패키지에 방법론 모듈 반영",
+  "changelog": "- 관리 CLI에 -V / --version 옵션 추가 (dd-agent 0.9.1 출력)\n- 루트 ax.json 매니페스트 및 버전 검증 테스트 추가",
   "artifacts": [
     {
-      "label": "GitHub 릴리즈 (v0.9.0)",
+      "label": "GitHub 릴리즈 (v0.9.1)",
       "os": "all",
       "scope": "release",
-      "url": "https://github.com/00700lsm/DD-AGENT/releases/tag/v0.9.0",
+      "url": "https://github.com/00700lsm/DD-AGENT/releases/tag/v0.9.1",
       "sha256": ""
     }
   ]

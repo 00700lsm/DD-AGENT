@@ -6,7 +6,7 @@
 <p>업무 목적에서 구현, 검증, 결과 기록까지.</p>
 
 <p>
-<img alt="version 0.9.0" src="https://img.shields.io/badge/version-0.9.0-2563eb">
+<img alt="version 0.9.1" src="https://img.shields.io/badge/version-0.9.1-2563eb">
 <img alt="Python 3.10+" src="https://img.shields.io/badge/Python-3.10%2B-3776ab?logo=python&amp;logoColor=white">
 <img alt="macOS Linux Windows" src="https://img.shields.io/badge/macOS%20%7C%20Linux%20%7C%20Windows-supported-64748b">
 </p>

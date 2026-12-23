@@ -40,6 +40,21 @@ class DistributionTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             self.assertIn("PASS:", result.stdout)
 
+    def test_cli_version_flag(self):
+        source_root = Path(__file__).resolve().parents[1]
+        env = {**os.environ, "PYTHONPATH": str(source_root)}
+        res = subprocess.run(
+            [sys.executable, "-m", "ddagent", "--version"],
+            cwd=source_root,
+            env=env,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+        expected = (source_root / "VERSION").read_text(encoding="utf-8").strip()
+        self.assertEqual(res.stdout.strip(), f"dd-agent {expected}")
+
 
 if __name__ == "__main__":
     unittest.main()
