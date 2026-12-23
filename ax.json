@@ -15,5 +15,15 @@
   ],
   "install": "uvx --from git+https://github.com/00700lsm/DD-AGENT.git dd-agent init --here",
   "verify": "uvx --from git+https://github.com/00700lsm/DD-AGENT.git dd-agent --help",
-  "repo_url": "https://github.com/00700lsm/DD-AGENT"
+  "repo_url": "https://github.com/00700lsm/DD-AGENT",
+  "changelog": "- BDD·SDD·DDD·TDD·EDD를 method.json 계약과 procedure.md 절차로 분리\n- 공통 계약 구조 검사 추가\n- Skill 설치·안전 갱신·원격 실행 패키지에 방법론 모듈 반영",
+  "artifacts": [
+    {
+      "label": "GitHub 릴리즈 (v0.9.0)",
+      "os": "all",
+      "scope": "release",
+      "url": "https://github.com/00700lsm/DD-AGENT/releases/tag/v0.9.0",
+      "sha256": ""
+    }
+  ]
 }
