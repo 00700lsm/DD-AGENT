@@ -1,0 +1,19 @@
+{
+  "schema": "ax-archive/v1",
+  "kind": "harness",
+  "id": "dd-agent",
+  "name": "DD-AGENT",
+  "version": "v0.9.0",
+  "summary": "코드보다 업무를 먼저 이해하는 AI 코딩 하네스 (업무 목적 → 구현 → 검증 → 결과 기록)",
+  "channel": "stable",
+  "runtime": "python >= 3.10",
+  "targets": [
+    "Cursor",
+    "Claude Code",
+    "Codex",
+    "Gemini CLI"
+  ],
+  "install": "uvx --from git+https://github.com/00700lsm/DD-AGENT.git dd-agent init --here",
+  "verify": "uvx --from git+https://github.com/00700lsm/DD-AGENT.git dd-agent --help",
+  "repo_url": "https://github.com/00700lsm/DD-AGENT"
+}
